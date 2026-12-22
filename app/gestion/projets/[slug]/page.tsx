@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { splitLink } from '../../../../core/roles.ts';
 import { findManaged } from '../../../../db/manage.ts';
 import { allowed, database, demo } from '../../../server.ts';
@@ -13,6 +13,7 @@ export default async function ManageProjectPage({ params, searchParams }: Props)
   await allowed('create_project', '/gestion/projets');
   const project = await findManaged(await database(), (await params).slug);
   if (!project) notFound();
+  if (project.state === 'proposed') redirect(`/projets/${project.slug}`);
   const { suite } = await searchParams;
   const reached = t.manage.steps.findIndex(([step]) => step === project.step);
   return (

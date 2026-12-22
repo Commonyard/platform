@@ -1,11 +1,13 @@
 import Link from 'next/link';
+import { listProposals } from '../db/proposals.ts';
 import { listProjects } from '../db/reading.ts';
 import { Cover, Progress } from './parts/pieces.tsx';
 import { database } from './server.ts';
 import { t } from './texts/fr.ts';
 
 export default async function Home() {
-  const projects = await listProjects(await database());
+  const db = await database();
+  const [projects, proposals] = await Promise.all([listProjects(db), listProposals(db)]);
   return (
     <>
       <section className="wide hero">
@@ -31,6 +33,14 @@ export default async function Home() {
             </li>
           ))}
         </ul>
+        {proposals.length > 0 && (
+          <div className="after">
+            <h2>{t.propose.list}</h2>
+            <p className="soft">{t.propose.listText}</p>
+            <ul className="rows">{proposals.map((p) => <li key={p.id}><Link href={`/projets/${p.slug}`}><div><b>{p.name}</b><span className="soft">{p.purpose}</span></div></Link></li>)}</ul>
+          </div>
+        )}
+        <div className="actions"><Link className="button" href="/proposer">{t.propose.title}</Link></div>
       </section>
     </>
   );

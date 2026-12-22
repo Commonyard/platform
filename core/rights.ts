@@ -2,12 +2,13 @@ export type Person = { id: number; role: 'contributor' | 'owner'; blocked: boole
 export type Action =
   | 'see_projects'
   | 'reserve_task' | 'see_own_work' | 'cancel_own_work' | 'edit_own_account' | 'delete_own_account'
+  | 'propose_project'
   | 'create_project' | 'stop_project' | 'import_tasks' | 'judge_work' | 'block_person';
 
 const EVERYONE: Action[] = ['see_projects'];
 // A blocked person can still leave: their data is theirs.
 const BLOCKED: Action[] = [...EVERYONE, 'see_own_work', 'cancel_own_work', 'delete_own_account'];
-const CONTRIBUTOR: Action[] = [...BLOCKED, 'reserve_task', 'edit_own_account'];
+const CONTRIBUTOR: Action[] = [...BLOCKED, 'reserve_task', 'propose_project', 'edit_own_account'];
 const OWNER: Action[] = [...CONTRIBUTOR, 'create_project', 'stop_project', 'import_tasks', 'judge_work', 'block_person'];
 
 /** Anything not listed is refused. `null` is a visitor who is not signed in. */

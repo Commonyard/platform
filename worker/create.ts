@@ -6,13 +6,16 @@ import { note } from '../db/reservations.ts';
 import type { Github } from '../github/client.ts';
 
 export type Creation = { ok: true } | { ok: false; why: 'taken' | 'unprotected' | 'failed' };
-type Row = { id: number; slug: string; name: string; purpose: string; rules: string; setup_step: SetupStep; repo_name: string | null };
+type Row = { id: number; slug: string; name: string; purpose: string; doc: string; setup_step: SetupStep; repo_name: string | null };
 
 const TEMPLATE = ['README.md', 'CLAUDE.md', 'PROJECT.md', '.gitignore', 'checks/run.mjs', '.github/workflows/check.yml'];
 
 /** The starting files of a project, filled in. */
-export async function startingFiles(project: Pick<Row, 'name' | 'slug' | 'purpose' | 'rules'>, site: string): Promise<{ path: string; text: string }[]> {
-  const words: Record<string, string> = { ...project, site: site.replace(/\/$/, '') };
+export async function startingFiles(project: Pick<Row, 'name' | 'slug' | 'purpose' | 'doc'>, site: string): Promise<{ path: string; text: string }[]> {
+  // The file already starts with the name.
+  const [first = '', ...rest] = project.doc.split('\n');
+  const doc = first.replace(/^#\s+/, '').trim() === project.name ? rest.join('\n').trim() : project.doc;
+  const words: Record<string, string> = { ...project, doc, site: site.replace(/\/$/, '') };
   return Promise.all(TEMPLATE.map(async (path) => {
     // npm and other tools treat a real .gitignore in a special way.
     const text = await readFile(join(process.cwd(), 'project-template', path === '.gitignore' ? '.gitignore.txt' : path), 'utf8');
@@ -24,7 +27,7 @@ export async function startingFiles(project: Pick<Row, 'name' | 'slug' | 'purpos
 /** Goes from the last finished step to the end. Can be run again after any failure. */
 export async function continueCreation(db: Database, github: Github, projectId: number, organization: string, site: string): Promise<Creation> {
   const read = async () => (await db.query<Row>(
-    'select id, slug, name, purpose, rules, setup_step, repo_name from projects where id = $1', [projectId])).rows[0]!;
+    'select id, slug, name, purpose, doc, setup_step, repo_name from projects where id = $1', [projectId])).rows[0]!;
   const reach = async (step: SetupStep, from: SetupStep) => {
     await db.query('update projects set setup_step = $2 where id = $1 and setup_step = $3', [projectId, step, from]);
     await note(db, null, `step_${step}`, `project:${projectId}`);

@@ -22,7 +22,7 @@ export default async function PeoplePage() {
               {p.role === 'owner' ? t.manage.owner : p.blocked ? t.manage.blocked : p.invited ? t.manage.invited : t.manage.waiting}
             </span>
             {p.role !== 'owner' && (
-              <form action={changePerson} className="tabs">
+              <form action={changePerson} className="actions">
                 <input type="hidden" name="id" value={p.id} />
                 {!p.invited && !p.blocked && <button className="button strong" name="action" value="invite">{t.manage.invite}</button>}
                 <button className="button" name="action" value={p.blocked ? 'unblock' : 'block'}>{p.blocked ? t.manage.unblock : t.manage.block}</button>

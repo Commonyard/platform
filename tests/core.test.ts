@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { brief, claudeLink, type Work } from '../core/brief.ts';
 import { verdict, type CheckRun } from '../core/checks.ts';
 import { codeLine, newCode, readCode } from '../core/code.ts';
-import { reviewLink, reviewPrompt, splitLink, splitPrompt } from '../core/roles.ts';
+import { blocks, MAX_DOC, readDoc } from '../core/doc.ts';
+import { frameLink, framePrompt, reviewLink, reviewPrompt, splitLink, splitPrompt } from '../core/roles.ts';
 import { belongsTo, protectedChanges } from '../core/pull.ts';
 import { next, TIME_TO_CORRECT, type Event, type Status } from '../core/reservation.ts';
 import { may, type Action, type Person } from '../core/rights.ts';
@@ -134,6 +135,7 @@ test('U09 rights of each role', () => {
     see_projects: 'yyyyy',
     see_own_work: 'nyyyy', cancel_own_work: 'nyyyy', delete_own_account: 'nyyyy',
     reserve_task: 'nynyn', edit_own_account: 'nynyn',
+    propose_project: 'nynyn',
     create_project: 'nnnyn', stop_project: 'nnnyn', import_tasks: 'nnnyn', judge_work: 'nnnyn', block_person: 'nnnyn',
   };
   const people = [null, contributor, { ...contributor, blocked: true }, owner, { ...owner, blocked: true }];
@@ -151,4 +153,42 @@ test('the person in charge opens Claude with the right project and the right tex
   assert.equal(read(reviewLink(project, 8, task)).get('repositories'), project.repository);
   assert.equal(read(reviewLink(project, 8, task)).get('prompt'), reviewPrompt(project, 8, task));
   assert.ok(reviewPrompt(project, 8, task).includes(`#8`) && reviewPrompt(project, 8, task).includes(task.brief));
+});
+
+test('framing opens an ordinary conversation with the idea, whole', () => {
+  const idea = { name: 'Carte & « café »', purpose: 'Trouver 100 % des cafés + les horaires #1' };
+  const url = new URL(frameLink(idea));
+  assert.equal(url.origin + url.pathname, 'https://claude.ai/new');
+  assert.equal(url.searchParams.get('q'), framePrompt(idea));
+  assert.ok(framePrompt(idea).includes(idea.name) && framePrompt(idea).includes(idea.purpose));
+  // claude.ai cuts longer texts.
+  assert.ok(framePrompt({ name: 'x'.repeat(80), purpose: 'x'.repeat(300) }).length < 8000);
+});
+
+test('U14 a presentation is cleaned, and refused when empty or too long', () => {
+  assert.equal(readDoc('  Un texte.\r\nLa suite. '), 'Un texte.\nLa suite.');
+  assert.equal(readDoc('```markdown\n# Titre\n\nTexte\n```'), '# Titre\n\nTexte');
+  assert.equal(readDoc('Voici :\n```\nx\n```'), 'Voici :\n```\nx\n```');
+  for (const wrong of ['', '  ', null, 12, 'x'.repeat(MAX_DOC + 1)]) assert.equal(readDoc(wrong), null);
+});
+
+test('U14 a presentation is drawn as simple pieces', () => {
+  const doc = '# Paris en 3D\n\n## Le but\nUne ligne\nqui continue avec du **gras** et `code`.\n\n- un\n- deux\n  suite\n\n1. premier\n2) second\n\n---\n### Petit\n```js\n# pas un titre\n```\nFin [lien](https://a.example/x).';
+  assert.deepEqual(blocks(doc, 'paris en 3d'), [
+    { kind: 'title', level: 2, spans: [{ text: 'Le but' }] },
+    { kind: 'text', spans: [{ text: 'Une ligne' }, { text: ' ' }, { text: 'qui continue avec du ' }, { text: 'gras', kind: 'bold' }, { text: ' et ' }, { text: 'code', kind: 'code' }, { text: '.' }] },
+    { kind: 'list', ordered: false, items: [[{ text: 'un' }], [{ text: 'deux' }, { text: ' ' }, { text: 'suite' }]] },
+    { kind: 'list', ordered: true, items: [[{ text: 'premier' }], [{ text: 'second' }]] },
+    { kind: 'title', level: 3, spans: [{ text: 'Petit' }] },
+    { kind: 'code', text: '# pas un titre' },
+    { kind: 'text', spans: [{ text: 'Fin ' }, { text: 'lien', kind: 'link', url: 'https://a.example/x' }, { text: '.' }] },
+  ]);
+  // Only web addresses become links, and what we do not know stays text.
+  for (const text of ['[x](javascript:alert(1))', '<script>alert(1)</script>', '**', '```']) {
+    assert.ok(!JSON.stringify(blocks(text)).includes('"kind":"link"'), text);
+  }
+  assert.deepEqual(blocks('[x](javascript:alert(1))'), [{ kind: 'text', spans: [{ text: '[x](javascript:alert(1))' }] }]);
+  const long = Date.now();
+  for (const text of ['#'.repeat(MAX_DOC), '- '.repeat(6000), '* '.repeat(6000), '['.repeat(MAX_DOC), '**a'.repeat(4000), '```\n'.repeat(3000), '# a' + ' '.repeat(11000) + 'b', '# ' + 'a#'.repeat(5000) + 'b']) blocks(text);
+  assert.ok(Date.now() - long < 1500, 'a strange text must not slow the site');
 });

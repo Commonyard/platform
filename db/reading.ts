@@ -28,7 +28,10 @@ export const findProject = async (sql: Sql, slug: string) =>
   (await sql.query<ProjectSummary>(`${SUMMARY} and p.slug = $1 group by p.id`, [slug])).rows[0] ?? null;
 
 export const projectCover = async (sql: Sql, slug: string) =>
-  (await sql.query<{ cover: Uint8Array | null }>(`select cover from projects where slug = $1 and state = 'open'`, [slug])).rows[0]?.cover ?? null;
+  (await sql.query<{ cover: Uint8Array | null }>(`select cover from projects where slug = $1 and state in ('proposed', 'open')`, [slug])).rows[0]?.cover ?? null;
+
+export const projectDoc = async (sql: Sql, projectId: number) =>
+  (await sql.query<{ doc: string }>(`select doc from projects where id = $1 and state = 'open'`, [projectId])).rows[0]?.doc ?? '';
 
 export const listTasks = async (sql: Sql, projectId: number) =>
   (await sql.query<TaskSummary>(

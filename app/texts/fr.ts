@@ -1,4 +1,4 @@
-import type { ProjectProblem } from '../../core/project.ts';
+import type { FormProblem } from '../proposer/actions.ts';
 import type { EndReason } from '../../core/reservation.ts';
 import type { TaskState } from '../../db/reading.ts';
 import type { Managed, SetupStep } from '../../db/manage.ts';
@@ -154,6 +154,44 @@ export const t = {
     you: 'Choisir une tâche',
   },
 
+  propose: {
+    title: 'Proposer un projet',
+    lead: 'Commence par un nom et une phrase. Ensuite, tu le cadres avec ton Claude.',
+    mine: 'Tes propositions',
+    form: {
+      name: 'Nom', nameHelp: 'Exemple : Paris en 3D',
+      purpose: 'À quoi il sert', purposeHelp: 'Une ou deux phrases simples. Exemple : « Une maquette de Paris à visiter dans son navigateur. »',
+      cover: 'Image (facultatif)', coverHelp: 'PNG, JPEG ou WebP. Sans image, on dessine un motif.',
+      next: 'Continuer',
+    },
+    problem: {
+      name: 'Donne un nom de 1 à 80 caractères, avec des lettres ou des chiffres.',
+      taken: 'Un projet a déjà ce nom.',
+      purpose: 'Explique à quoi il sert, en 300 caractères au plus.',
+      cover: 'Cette image ne peut pas être utilisée. Essaie un autre fichier.',
+      not_invited: 'Pour l’instant, on participe sur invitation. Le responsable voit que tu t’es inscrit et peut t’inviter.',
+      too_many: 'Tu as déjà cinq propositions. Supprimes-en une avant d’en ajouter.',
+    } satisfies Record<FormProblem, string>,
+    steps: {
+      frame: { title: 'Cadre-le avec Claude', text: 'Claude te pose des questions pour préciser l’idée, puis il écrit la présentation. La conversation s’ouvre dans un nouvel onglet. Appuie sur Envoyer pour commencer.' },
+      paste: { title: 'Colle la présentation ici', text: 'Quand elle te plaît, copie le bloc que Claude a écrit. Tu peux revenir la changer.' },
+      show: { title: 'Montre-la aux autres', text: 'Tout le monde pourra la lire. Le responsable décide ensuite de lancer le projet.', notYet: 'Il faut d’abord enregistrer une présentation.' },
+    },
+    frame: 'Cadrer avec Claude',
+    doc: 'Présentation', save: 'Enregistrer', saved: 'C’est enregistré.',
+    badDoc: 'Il faut une présentation de 12 000 caractères au plus, et une phrase de 300 caractères au plus.',
+    show: 'Publier la proposition', see: 'Voir la proposition', hide: 'Retirer la proposition',
+    delete: 'Supprimer le brouillon', deleteText: 'La présentation sera perdue.',
+    by: (name: string) => `Proposé par ${name}`,
+    list: 'Projets proposés',
+    listText: 'Ils n’ont pas encore commencé.',
+    edit: 'Modifier',
+    launch: 'Lancer le projet',
+    launchText: 'On crée le dépôt GitHub et on y met cette présentation. Lis-la en entier : tous les Claude du projet la liront aussi.',
+    changed: 'La présentation a changé depuis que tu l’as ouverte. Relis-la avant de lancer le projet.',
+    readDoc: 'Lire la présentation du projet',
+  },
+
   manage: {
     title: 'Gestion',
     tabs: { review: 'À relire', projects: 'Projets', people: 'Personnes' },
@@ -183,28 +221,10 @@ export const t = {
       failed: 'GitHub ne répond pas. Réessaie dans un moment : rien n’est perdu.',
     } satisfies Record<Accepted | 'failed', string>,
 
-    newProject: 'Créer un projet',
     noProject: 'Aucun projet pour l’instant.',
-    projectStates: { creating: 'Pas terminé', open: 'Ouvert', paused: 'Arrêté', archived: 'Archivé' } satisfies Record<Managed['state'], string>,
-    form: {
-      name: 'Nom', nameHelp: 'Exemple : Paris en 3D',
-      purpose: 'À quoi il sert', purposeHelp: 'Une ou deux phrases simples. 300 caractères au plus.',
-      slug: 'Adresse (facultatif)', slugHelp: 'Sans rien, on la fabrique avec le nom. Elle devient aussi le nom du dépôt GitHub.',
-      cover: 'Image (facultatif)', coverHelp: 'PNG, JPEG ou WebP. Sans image, on dessine un motif.',
-      rules: 'Règles pour Claude (facultatif)', rulesHelp: 'Exemple : « Le code est en JavaScript, sans bibliothèque. »',
-      create: 'Créer le projet',
-      wait: 'Création…',
-    },
-    formProblem: {
-      name: 'Donne un nom de 1 à 80 caractères.',
-      slug: 'Écris une adresse avec des lettres ou des chiffres.',
-      purpose: 'Explique à quoi il sert, en 300 caractères au plus.',
-      rules: 'Les règles dépassent 5000 caractères.',
-      cover: 'Cette image ne peut pas être utilisée. Essaie un autre fichier.',
-      taken: 'Un projet a déjà cette adresse.',
-    } satisfies Record<ProjectProblem | 'cover' | 'taken', string>,
+    projectStates: { draft: 'Brouillon', proposed: 'Proposé', creating: 'Pas terminé', open: 'Ouvert', paused: 'Arrêté', archived: 'Archivé' } satisfies Record<Managed['state'] | 'draft', string>,
     steps: [
-      ['saved', 'Le projet est enregistré'], ['repo', 'Le dépôt GitHub est créé'], ['files', 'Les fichiers de départ sont en place'],
+      ['saved', 'Le projet est lancé'], ['repo', 'Le dépôt GitHub est créé'], ['files', 'Les fichiers de départ sont en place'],
       ['protected', 'Le projet est protégé'], ['verified', 'La protection est vérifiée'],
     ] as [SetupStep, string][],
     continue: 'Continuer la création',
@@ -213,7 +233,7 @@ export const t = {
       unprotected: 'La protection du projet n’est pas complète. Continue pour la remettre.',
       failed: 'GitHub n’a pas répondu comme prévu. Ce qui est fait est gardé : tu peux continuer.',
     } satisfies Record<(Creation & { ok: false })['why'], string>,
-    noGithub: 'GitHub n’est pas configuré sur ce site. On ne peut pas créer de projet.',
+    noGithub: 'GitHub n’est pas configuré sur ce site. On ne peut pas lancer de projet.',
     seePage: 'Voir la page publique',
     seeRepo: 'Voir le dépôt',
     stop: 'Arrêter le projet', stopText: 'Il disparaît du site, et les tâches en cours sont rendues.',
@@ -226,13 +246,13 @@ export const t = {
       title: 'Préparer le projet',
       brief: `Des dizaines de personnes vont construire ce projet sans se parler, chacune avec son Claude. Pose les bases qui feront tenir leurs morceaux ensemble.
 
-Mets-toi d'abord d'accord avec la personne sur ce qu'on pourra faire avec la première version.
+La présentation du projet est dans PROJECT.md. Pars d'elle, et demande à la personne ce qui n'est pas clair.
 
 À la fin, il y a :
 - un socle simple, rangé pour que deux tâches ne changent presque jamais le même fichier ;
 - deux vrais morceaux faits jusqu'au bout, qui servent d'exemple ;
 - checks/project.mjs, qui refuse ce qu'une machine peut repérer et, si le résultat se voit, en produit une image ;
-- PROJECT.md, en une page : comment c'est rangé, comment le lancer, à quoi ressemble un bon morceau.
+- PROJECT.md, qui garde la présentation et explique en une page comment c'est rangé, comment le lancer et à quoi ressemble un bon morceau.
 
 Tu peux changer CLAUDE.md, PROJECT.md, .claude/ et checks/.`,
     }], null, 2),

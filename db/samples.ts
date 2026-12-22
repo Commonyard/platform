@@ -56,6 +56,32 @@ export const SAMPLE_PEOPLE = [
 ];
 export const SAMPLE_OWNER = 5;
 
+const PROPOSAL = {
+  slug: 'mon-quartier-accessible', name: 'Mon quartier accessible',
+  purpose: 'Une carte qui dit si on peut entrer dans un lieu en fauteuil roulant ou avec une poussette.',
+  doc: `## Ce qu'on pourra faire
+
+Avant de sortir, on cherche un café, une pharmacie ou une mairie. La carte dit s'il y a une marche à l'entrée, une rampe ou une porte trop étroite.
+
+## La première version
+
+- Chercher un lieu dans une ville.
+- Voir s'il est accessible, avec une couleur et une phrase.
+- Ajouter ce qu'on sait sur un lieu, sans créer de compte.
+
+## Ce qu'on ne fait pas
+
+Pas d'itinéraire et pas de notes sur la qualité des lieux. D'autres le font déjà.
+
+## Comment on se partage le travail
+
+Une tâche, c'est une sorte de lieu : les cafés, les pharmacies, les gares. Chacune a sa fiche, ses questions et ses icônes.
+
+## Les choix techniques
+
+Les lieux viennent d'**OpenStreetMap**. Le site marche dans le navigateur, sur téléphone d'abord.`,
+};
+
 export async function addSamples(db: Database, now = new Date()): Promise<void> {
   const HOUR = 60 * 60 * 1000;
   await db.transaction(async (sql) => {
@@ -65,6 +91,8 @@ export async function addSamples(db: Database, now = new Date()): Promise<void> 
         'insert into people (github_id, github_login, display_name, role, invited_at) values ($1, $2, $3, $4, now()) returning id',
         [p.id, p.login, p.name, p.id === SAMPLE_OWNER ? 'owner' : 'contributor'])).rows[0]!.id);
     }
+    await sql.query(`insert into projects (slug, name, purpose, doc, state, proposed_by) values ($1, $2, $3, $4, 'proposed', $5)`,
+      [PROPOSAL.slug, PROPOSAL.name, PROPOSAL.purpose, PROPOSAL.doc, people[3]]);
     let turn = 0;
     for (const [index, project] of projects.entries()) {
       const image = ['paris', 'courrier', 'planning'][index]!;

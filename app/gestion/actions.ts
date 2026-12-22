@@ -2,14 +2,13 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { readProject, type ProjectProblem } from '../../core/project.ts';
 import { readTasks } from '../../core/tasks.ts';
 import { addTasks } from '../../db/projects.ts';
-import { findManaged, invitePerson, saveProject, setBlocked, setRunning } from '../../db/manage.ts';
+import { findManaged, invitePerson, setBlocked, setRunning } from '../../db/manage.ts';
+import { findProposal, launch } from '../../db/proposals.ts';
 import { answerWork, approve, findReview, readMessage } from '../../db/review.ts';
 import { finishAccepting, type Accepted } from '../../worker/accept.ts';
 import { continueCreation } from '../../worker/create.ts';
-import { cleanPicture } from '../../worker/picture.ts';
 import { removeAccessSoon } from '../keep-up.ts';
 import { allowed, database, siteUrl } from '../server.ts';
 import { github as readGithub, organization } from '../settings.ts';
@@ -52,19 +51,13 @@ export async function replyToWork(form: FormData): Promise<void> {
   redirect(result === 'done' ? `${HOME}?fait` : `${HOME}/contributions/${id}?suite=${result}`);
 }
 
-export type FormResult = { problems: (ProjectProblem | 'cover' | 'taken')[]; values: Record<string, string> } | null;
-
-export async function createProject(_: FormResult, form: FormData): Promise<FormResult> {
-  const owner = await allowed('create_project', `${HOME}/projets/nouveau`);
-  const values = Object.fromEntries(['nom', 'but', 'adresse', 'regles'].map((k) => [k, String(form.get(k) ?? '').slice(0, 6000)]));
-  const answer = readProject({ name: values.nom, slug: values.adresse, purpose: values.but, rules: values.regles });
-  const file = form.get('image');
-  const sent = file instanceof File && file.size > 0;
-  const cover = sent ? await cleanPicture(Buffer.from(await file.arrayBuffer())) : null;
-  const problems: NonNullable<FormResult>['problems'] = [...(answer.ok ? [] : answer.problems), ...(sent && !cover ? ['cover' as const] : [])];
-  if (!answer.ok || problems.length) return { problems, values };
-  if (!await saveProject(await database(), owner.id, answer.project, cover)) return { problems: ['taken'], values };
-  redirect(await goOn(answer.project.slug));
+export async function launchProject(form: FormData): Promise<void> {
+  const slug = String(form.get('projet'));
+  const owner = await allowed('create_project', `/projets/${encodeURIComponent(slug)}`);
+  const db = await database();
+  const proposal = await findProposal(db, slug);
+  if (!proposal || !await launch(db, owner.id, proposal.id, String(form.get('version')))) redirect(`/projets/${encodeURIComponent(slug)}?suite=change`);
+  redirect(await goOn(proposal.slug));
 }
 
 export async function continueProject(form: FormData): Promise<void> {
