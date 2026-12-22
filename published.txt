@@ -1,0 +1,4 @@
+The site goes online when this file changes in main, and only then.
+To publish, change the number in a pull request.
+
+1

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { findProject, taskRows } from '../../../db/reading.ts';
+import { keepUp } from '../../keep-up.ts';
 import { Cover, Progress } from '../../parts/pieces.tsx';
 import { TaskList } from '../../parts/task-list.tsx';
 import { database } from '../../server.ts';
@@ -14,6 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProjectPage({ params }: Props) {
+  await keepUp();
   const db = await database();
   const project = await findProject(db, (await params).slug);
   if (!project) notFound();

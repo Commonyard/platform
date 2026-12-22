@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { findProject, findTask } from '../../../../../db/reading.ts';
 import { taskPicture } from '../../../../../db/review.ts';
+import { keepUp } from '../../../../keep-up.ts';
 import { demo, database, visitor } from '../../../../server.ts';
 import { t } from '../../../../texts/fr.ts';
 import { takeTask } from '../../../../mes-taches/actions.ts';
@@ -12,6 +13,7 @@ type Props = { params: Promise<{ slug: string; number: string }>; searchParams: 
 
 const find = cache(async (slug: string, number: string) => {
   if (!/^[1-9]\d{0,6}$/.test(number)) return null;
+  await keepUp();
   const db = await database();
   const project = await findProject(db, slug);
   const task = project && await findTask(db, project.id, Number(number));

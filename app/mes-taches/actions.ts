@@ -20,11 +20,11 @@ export async function takeTask(form: FormData): Promise<void> {
   if (!project || !task) redirect('/#projets');
   const page = `/projets/${project.slug}/taches/${task.number}`;
   const person = await allowed('reserve_task', page);
-  // Someone's time may have just ended, a few seconds before the next round.
+  // Someone's time may have just ended, without anyone looking since.
   await expireAll(db);
   const answer = await reserve(db, person.id, task.id);
   if (answer.ok) {
-    // Prepare their access now. If GitHub is slow, the next round will do it.
+    // Prepare their access now. If GitHub is slow, the next look will do it.
     const github = await readGithub();
     const { rows: [repo] } = await db.query<{ id: number; repo_name: string }>('select id, repo_name from projects where id = $1', [project.id]);
     if (github && repo) await updateMembers(db, github, repo).catch((error: Error) => console.error('access:', error.message));
