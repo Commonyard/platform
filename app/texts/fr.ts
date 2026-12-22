@@ -11,57 +11,48 @@ const count = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : o
 
 export const t = {
   title: 'Commonyard',
-  description: 'Des logiciels gratuits, faits à plusieurs. Choisis une tâche, et Claude écrit le code à ta place.',
+  description: 'Des logiciels open source créés à plusieurs. Choisis un projet, prends une tâche et fais-la avec Claude.',
   skip: 'Aller au contenu',
   nav: { projects: 'Projets', how: 'Comment participer', mine: 'Mes tâches', manage: 'Gestion', signIn: 'Se connecter' },
   footer: { source: 'Voir le code du site', licence: 'Site libre et gratuit (licence AGPL).', demo: 'Version d’essai : les projets et les personnes sont inventés.' },
 
   home: {
-    title: ['Des logiciels gratuits,', 'faits à plusieurs'],
-    lead: 'Choisis un projet et prends une petite tâche. Claude écrit le code à ta place. On vérifie que ça marche, puis on l’ajoute au projet avec ton nom.',
+    title: 'Des logiciels open source créés à plusieurs',
+    lead: 'Choisis un projet, prends une tâche et fais-la avec Claude.',
     choose: 'Voir les projets',
-    picture: 'Dessin d’une rue. Trois immeubles sont finis, chacun par une personne différente. Un quatrième est en cours. Le dernier emplacement est vide.',
-    pictureCaption: 'Par exemple, pour construire une rue en 3D, chacun fait un immeuble.',
-    street: [
-      { name: 'Nadia', state: 'a fait celui-ci' },
-      { name: 'Karim', state: 'a fait celui-ci' },
-      { name: 'Sofia', state: 'est en train de le faire' },
-      { name: 'Tom', state: 'a fait celui-ci' },
-      { name: 'Et toi ?', state: 'il reste une place' },
-    ],
-    stepsTitle: 'Comment participer',
-    steps: [
-      { title: 'Choisis une tâche', text: 'Par exemple, faire un immeuble. On t’explique ce qui est attendu.' },
-      { title: 'Ouvre Claude et appuie sur Envoyer', text: 'Un bouton ouvre Claude avec les explications déjà écrites.' },
-      { title: 'Claude fait le travail', text: 'Il écrit le code et nous l’envoie. Tu n’as rien à installer, et pas besoin de savoir coder.' },
-    ],
-    needs: 'Il te faut un compte GitHub (gratuit) et un abonnement Claude payant. Chaque tâche utilise un peu de cet abonnement.',
-    example: { tasks: ['Immeuble n° 3', 'Immeuble n° 4', 'Immeuble n° 5'], message: 'Construis l’immeuble n° 5 de la rue…', added: 'Ajouté au projet', by: 'Fait par toi' },
     projects: 'Les projets',
     noProject: 'Il n’y a pas encore de projet.',
-    checksTitle: 'Et si Claude se trompe ?',
-    checksLead: 'Ça arrive. C’est pour ça qu’on vérifie son travail avant de l’ajouter.',
-    checks: [
-      'Des tests automatiques regardent si tout marche encore.',
-      'Une personne regarde le résultat et dit oui ou non.',
-      'Si c’est non, on t’explique quoi demander à Claude pour corriger.',
-    ],
-    done: (done: number, free: number) => `${count(done, 'tâche faite', 'tâches faites')}, ${free} à prendre`,
-    legend: { done: 'faite', active: 'en cours', free: 'à prendre' },
+  },
+
+  how: {
+    title: 'Comment participer',
+    steps: [
+      ['Prends une tâche', 'Elle est à toi pendant 4 heures. Personne d’autre ne peut la prendre.'],
+      ['Ouvre Claude et appuie sur Envoyer', 'Les explications sont déjà écrites. Tu n’as rien à installer.'],
+      ['On vérifie', 'Des tests automatiques regardent si tout marche, puis une personne regarde le résultat.'],
+      ['Ton travail rejoint le projet', 'Avec ton nom dessus.'],
+    ] as [string, string][],
+    choose: 'Voir les projets',
+    questionsTitle: 'Questions',
+    questions: [
+      ['Il faut savoir coder ?', 'Non. Claude écrit le code. Toi, tu choisis la tâche, tu ouvres Claude et tu appuies sur Envoyer.'],
+      ['Ça coûte combien ?', 'Participer est gratuit, mais il te faut un abonnement Claude payant. Chaque tâche utilise un peu de cet abonnement. Il te faut aussi un compte GitHub, qui est gratuit.'],
+      ['Et si Claude se trompe ?', 'Ça arrive. Des tests automatiques regardent si tout marche encore, puis une personne regarde le résultat. S’il y a un problème, on t’explique quoi demander à Claude pour corriger.'],
+      ['Mon ordinateur risque quelque chose ?', 'Non. Claude travaille dans ton navigateur, sur les serveurs d’Anthropic. Tu n’installes rien, et le code du projet ne passe pas par ton ordinateur.'],
+      ['Vous avez accès à mon compte Claude ?', 'Non. Tu ouvres toi-même Claude dans ton navigateur. On ne voit ni ton mot de passe, ni tes conversations.'],
+      ['À qui sont les logiciels ?', 'À tout le monde. Chacun peut les utiliser, les modifier et les partager gratuitement.'],
+    ] as [string, string][],
   },
 
   project: {
-    help: 'Voir les tâches à prendre',
-    more: 'Voir le projet',
     progress: (accepted: number, total: number) => `${count(accepted, 'tâche faite', 'tâches faites')} sur ${total}`,
-    note: 'C’est gratuit. Tout le monde peut voir le code et s’en servir.',
-    figures: { accepted: ['tâche faite', 'tâches faites'], active: ['tâche en cours', 'tâches en cours'], free: ['tâche à prendre', 'tâches à prendre'] },
-    freeTitle: 'Tâches à prendre',
+    free: (n: number) => (n === 0 ? 'Rien à prendre pour l’instant' : count(n, 'tâche à prendre', 'tâches à prendre')),
+    help: 'Prendre une tâche',
+    all: 'Les tâches',
+    filters: { free: 'À prendre', active: 'En cours', accepted: 'Faites' },
+    search: 'Chercher une tâche',
+    nothing: 'Aucune tâche ne correspond.',
     noFree: 'Tout est déjà pris. Reviens plus tard : si quelqu’un abandonne sa tâche, elle réapparaît ici.',
-    activeTitle: 'En cours',
-    latestTitle: 'Déjà fait',
-    noLatest: 'Rien pour l’instant.',
-    by: 'par',
   },
 
   task: {
@@ -123,20 +114,21 @@ export const t = {
     checking: { title: 'Ton travail est arrivé', text: 'On lance les tests. Ça prend quelques minutes.' },
     review: { title: 'Les tests marchent', text: 'Une personne va regarder le résultat. Tu n’as rien à faire, et tu peux prendre une autre tâche.' },
     correction: { title: 'Il y a quelque chose à corriger', copy: 'Copie ce message et envoie-le à Claude, dans la même conversation :' },
-    problem: (p: Problem) => p.kind === 'check' ? `Le test « ${p.name} » ne passe pas.`
-      : p.kind === 'protected' ? `Le fichier « ${p.name} » ne doit pas être modifié : il sert à vérifier le travail.`
+    problem: (p: Problem) => p.kind === 'check' ? `Le test « ${p.name} » ne passe pas.`
+      : p.kind === 'protected' ? `Le fichier « ${p.name} » ne doit pas être modifié : il sert à vérifier le travail.`
       : 'Il y a trop de fichiers modifiés pour une seule tâche.',
     /** Sent to Claude by the person. */
     fix: (pull: number, problems: Problem[], message: string | null) => [
       `Il faut corriger la pull request n° ${pull} :`,
-      ...problems.map((p) => p.kind === 'check' ? `- le test « ${p.name} » échoue. Regarde pourquoi et corrige ton code, sans toucher au test ;`
-        : p.kind === 'protected' ? `- remets le fichier « ${p.name} » exactement comme avant ;`
+      ...problems.map((p) => p.kind === 'check' ? `- le test « ${p.name} » échoue. Regarde pourquoi et corrige ton code, sans toucher au test ;`
+        : p.kind === 'protected' ? `- remets le fichier « ${p.name} » exactement comme avant ;`
         : '- elle modifie trop de fichiers. Garde seulement ce qui est utile à la tâche ;'),
       ...(message ? [`- la personne qui a relu demande : ${message}`] : []),
       'Envoie la correction dans la même pull request.',
     ].join('\n'),
     copy: 'Copier',
     copied: 'Copié',
+    path: ['Prise', 'Tests', 'Relecture', 'Ajoutée'],
     pastTitle: 'Avant',
     past: {
       accepted: 'Validée et ajoutée au projet',
@@ -176,7 +168,7 @@ export const t = {
     accepting: 'On est en train de l’ajouter au projet.',
     messageTitle: 'Ou répondre',
     message: 'Ton message',
-    messageHelp: 'La personne le verra et pourra le donner à Claude. Exemple : « Il manque les arbres sur le trottoir de droite. »',
+    messageHelp: 'La personne le verra et pourra le donner à Claude. Exemple : « Il manque les arbres sur le trottoir de droite. »',
     ask: 'Demander une correction',
     refuse: 'Refuser le travail',
     needMessage: 'Écris d’abord un message, pour expliquer ta décision.',
@@ -184,7 +176,7 @@ export const t = {
       done: 'C’est fait.',
       changed: 'Le code a changé depuis que tu l’as regardé. On relance les tests, puis tu pourras le relire.',
       not_ready: 'Un test ne passe plus. Le travail n’a pas été ajouté.',
-      conflict: 'Ce travail ne s’assemble plus avec le projet, qui a changé entre-temps. Demande une correction, par exemple : « Mets ton travail à jour avec la dernière version de main. »',
+      conflict: 'Ce travail ne s’assemble plus avec le projet, qui a changé entre-temps. Demande une correction, par exemple : « Mets ton travail à jour avec la dernière version de main. »',
       gone: 'Ce travail n’attend plus de relecture.',
       failed: 'GitHub ne répond pas. Réessaie dans un moment : rien n’est perdu.',
     } satisfies Record<Accepted | 'failed', string>,
@@ -197,7 +189,7 @@ export const t = {
       purpose: 'À quoi il sert', purposeHelp: 'Une ou deux phrases simples. 300 caractères au plus.',
       slug: 'Adresse (facultatif)', slugHelp: 'Sans rien, on la fabrique avec le nom. Elle devient aussi le nom du dépôt GitHub.',
       cover: 'Image (facultatif)', coverHelp: 'PNG, JPEG ou WebP. Sans image, on dessine un motif.',
-      rules: 'Règles pour Claude (facultatif)', rulesHelp: 'Exemple : « Le code est en JavaScript, sans bibliothèque. »',
+      rules: 'Règles pour Claude (facultatif)', rulesHelp: 'Exemple : « Le code est en JavaScript, sans bibliothèque. »',
       create: 'Créer le projet',
       wait: 'Création…',
     },
@@ -255,7 +247,7 @@ export const t = {
   account: {
     title: 'Ton compte',
     welcome: 'Bienvenue',
-    welcomeLead: 'Quel nom veux-tu montrer aux autres ?',
+    welcomeLead: 'Quel nom veux-tu montrer aux autres ?',
     name: 'Ton nom sur le site',
     nameHelp: 'Un prénom ou un pseudo suffit. 40 caractères au plus.',
     save: 'Enregistrer',

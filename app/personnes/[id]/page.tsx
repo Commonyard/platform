@@ -24,7 +24,7 @@ export default async function PersonPage({ params }: Props) {
       <h1 className="page">{person.name}</h1>
       <p className="lead">{t.person.work(person.work.length)}</p>
       {person.work.length === 0 && <p className="soft">{t.person.empty}</p>}
-      <ul className="tasks">
+      <ul className="rows">
         {person.work.map((work) => (
           <li key={`${work.slug}/${work.number}`}>
             <Link href={`/projets/${work.slug}/taches/${work.number}`}>

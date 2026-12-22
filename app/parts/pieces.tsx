@@ -1,11 +1,9 @@
-import type { Progress, ProjectSummary } from '../../db/reading.ts';
-import { t } from '../texts/fr.ts';
+import type { ProjectSummary } from '../../db/reading.ts';
 
 export const Logo = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-    <rect width="11" height="11" rx="3" fill="#2448e0" /><rect x="13" width="11" height="11" rx="3" fill="#ffcf4d" />
-    <rect y="13" width="11" height="11" rx="3" fill="#ff7d5c" />
-    <rect x="14" y="14" width="9" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2" />
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+    <rect width="24" height="24" rx="6" fill="#2448e0" />
+    <g fill="#fff"><rect x="5" y="5" width="6" height="6" rx="1.5" /><rect x="5" y="13" width="6" height="6" rx="1.5" /><rect x="13" y="13" width="6" height="6" rx="1.5" /><rect x="13" y="5" width="6" height="6" rx="1.5" opacity=".45" /></g>
   </svg>
 );
 
@@ -28,34 +26,8 @@ export function Cover({ project }: { project: Pick<ProjectSummary, 'id' | 'slug'
   );
 }
 
-/** One dot per task: finished in black, under way in blue, free in grey. */
-export function Dots({ progress: { total, accepted, active }, className = '' }: { progress: Progress; className?: string }) {
-  const shown = Math.min(total, 400);
-  const scale = total ? shown / total : 0;
-  const done = Math.round(accepted * scale);
-  const under = Math.round((accepted + active) * scale);
-  return (
-    <div className={`dots ${className}`} aria-hidden="true">
-      {Array.from({ length: shown }, (_, i) => <i key={i} className={i < done ? 'done' : i < under ? 'active' : undefined} />)}
-    </div>
-  );
-}
-
-/** What the three colours of the dots mean. */
-export const Legend = () => (
-  <ul className="legend small soft">
-    <li><i className="done" />{t.home.legend.done}</li><li><i className="active" />{t.home.legend.active}</li><li><i />{t.home.legend.free}</li>
-  </ul>
-);
-
-export function Bar({ progress: { accepted, total } }: { progress: Progress }) {
-  return (
-    <>
-      <div className="bar" aria-hidden="true"><i style={{ width: `${total ? (accepted / total) * 100 : 0}%` }} /></div>
-      <p className="small soft">{t.project.progress(accepted, total)}</p>
-    </>
-  );
-}
+/** How much of the project is done. The words next to it say the same thing. */
+export const Progress = ({ project }: { project: Pick<ProjectSummary, 'accepted' | 'total'> }) => <progress value={project.accepted} max={project.total || 1} aria-hidden="true" />;
 
 const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
 export const When = ({ at }: { at: Date }) => <time dateTime={at.toISOString()}>{day.format(at)}</time>;

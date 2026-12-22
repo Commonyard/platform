@@ -23,18 +23,18 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <header className="wide top">
           <Link className="logo" href="/"><Logo />{t.title}</Link>
           <nav aria-label="Principal">
-            <Link href="/#projets">{t.nav.projects}</Link>
-            <Link className={person ? 'roomy' : undefined} href="/#comment">{t.nav.how}</Link>
+            <Link className="roomy" href="/#projets">{t.nav.projects}</Link>
+            <Link className="roomy" href="/comment-participer">{t.nav.how}</Link>
             {person
               ? <>{person.role === 'owner' && <Link href="/gestion">{t.nav.manage}</Link>}<Link href="/mes-taches">{t.nav.mine}</Link><Link className="me" href="/compte">{person.displayName}</Link></>
-              : demo !== 'public' && <Link className="me" href="/connexion">{t.nav.signIn}</Link>}
+              : demo !== 'public' && <Link className="button" href="/connexion">{t.nav.signIn}</Link>}
           </nav>
         </header>
         <main id="contenu" tabIndex={-1}>{children}</main>
         <footer className="foot">
           <div className="wide">
-            <p>{t.footer.licence} <a href="https://github.com/Commonyard/platform">{t.footer.source}</a></p>
-            {demo && <p>{t.footer.demo}</p>}
+            <p>{t.footer.licence}{demo && ` ${t.footer.demo}`}</p>
+            <a href="https://github.com/Commonyard/platform">{t.footer.source}</a>
           </div>
         </footer>
       </body>

@@ -13,7 +13,7 @@ export default async function ProjectsPage() {
         {await github() ? <Link className="button strong" href="/gestion/projets/nouveau">{t.manage.newProject}</Link> : <p className="message">{t.manage.noGithub}</p>}
       </div>
       {projects.length === 0 && <p className="lead">{t.manage.noProject}</p>}
-      <ul className="tasks">
+      <ul className="rows">
         {projects.map((p) => (
           <li key={p.id}><Link href={`/gestion/projets/${p.slug}`}><b>{p.name}</b><span className="small soft">{t.manage.taskCount(p.accepted, p.tasks)}</span><span className={`tag ${p.state === 'open' ? 'active' : ''}`}>{t.manage.projectStates[p.state]}</span></Link></li>
         ))}

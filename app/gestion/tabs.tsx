@@ -8,7 +8,7 @@ export function Tabs({ waiting }: { waiting: number }) {
   const path = usePathname();
   const tab = path.startsWith('/gestion/projets') ? '/gestion/projets' : path.startsWith('/gestion/personnes') ? '/gestion/personnes' : '/gestion';
   const link = (href: string, text: string, extra?: number) => (
-    <Link className="button" href={href} aria-current={tab === href ? 'page' : undefined}>{text}{extra ? <span className="count">{extra}</span> : null}</Link>
+    <Link href={href} aria-current={tab === href ? 'page' : undefined}>{text}{extra ? <span className="count">{extra}</span> : null}</Link>
   );
   return (
     <nav className="tabs" aria-label={t.manage.title}>

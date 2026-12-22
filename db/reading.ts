@@ -100,3 +100,15 @@ export const myPast = async (sql: Sql, personId: number, limit = 10) =>
      from reservations r join tasks t on t.id = r.task_id join projects p on p.id = t.project_id
      left join contributions c on c.reservation_id = r.id
      where r.person_id = $1 and r.ended_at is not null order by r.ended_at desc, r.id desc limit $2`, [personId, limit])).rows;
+
+export type TaskRow = TaskSummary & { id: number; person: Holder | null };
+
+/** Every task of a project, with the person who holds it or did it. */
+export async function taskRows(sql: Sql, projectId: number): Promise<TaskRow[]> {
+  const { rows } = await sql.query<Omit<TaskRow, 'person'> & { personId: number | null; name: string | null }>(
+    `select t.id, t.number, t.title, s.state, h.id as "personId", h.display_name as name
+     from tasks t join task_states s on s.task_id = t.id
+     left join reservations r on r.id = s.reservation_id left join people h on h.id = r.person_id
+     where t.project_id = $1 order by t.number limit 5000`, [projectId]);
+  return rows.map(({ personId, name, ...task }) => ({ ...task, person: personId === null ? null : { id: personId, name: name! } }));
+}
