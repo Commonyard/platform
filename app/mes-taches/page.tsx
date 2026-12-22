@@ -51,7 +51,7 @@ function OneWork({ work }: { work: MyWork }) {
         </div>
         {expiresAt && <TimeLeft until={expiresAt.getTime()} minutes={Math.ceil((expiresAt.getTime() - Date.now()) / 60_000)} />}
       </header>
-      {state === 'reserved' && <ToDo work={{ project: project.name, repository: project.repository, task, code: work.code }} />}
+      {state === 'reserved' && <ToDo access={work.access} work={{ project: project.name, repository: project.repository, task, code: work.code }} />}
       {state === 'correction' && (
         <div className="fixing">
           <h3>{t.mine.correction.title}</h3>
@@ -74,9 +74,16 @@ function OneWork({ work }: { work: MyWork }) {
   );
 }
 
-function ToDo({ work }: { work: Work }) {
+function ToDo({ work, access }: { work: Work; access: MyWork['access'] }) {
   return (
     <ol className="todo">
+      {access !== 'joined' && !demo && (
+        <li>
+          <h3>{t.mine.access.title}</h3>
+          <p className="soft">{access ? t.mine.access.text : t.mine.access.soon}</p>
+          {access && <a className="button" href={`https://github.com/${work.repository}/invitations`} target="_blank" rel="noopener">{t.mine.access.button}</a>}
+        </li>
+      )}
       <li><h3>{t.mine.read.title}</h3><p className="soft">{t.mine.read.text}</p><pre className="told">{brief(work)}</pre></li>
       <li>
         <h3>{t.mine.open.title}</h3>

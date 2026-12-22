@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { Database } from '../db/database.ts';
 import { closeSession, deleteAccount, openSession, readName, readSession, rename, signIn } from '../db/people.ts';
+import { invitePerson } from '../db/manage.ts';
 import { findPerson, findProject, findTask, latestAccepted, listProjects, listTasks } from '../db/reading.ts';
 import { applyEvent, reserve } from '../db/reservations.ts';
 import { addSamples, SAMPLE_PEOPLE } from '../db/samples.ts';
@@ -52,6 +53,8 @@ test('U13 a deleted account leaves its work and nothing else', async () => {
   const { id: projectId, tasks } = await project(db);
   const { personId, token } = await enter(103, 'secret-login');
   await rename(db, personId, 'Prénom Unique');
+  assert.deepEqual(await reserve(db, personId, tasks[0]!), { ok: false, why: 'not_invited' });
+  await invitePerson(db, personId, personId);
   const done = await reserve(db, personId, tasks[0]!);
   assert.ok(done.ok);
   for (const event of ['pull_received', 'checks_passed', 'accepted'] as const) {

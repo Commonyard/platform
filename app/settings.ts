@@ -1,6 +1,6 @@
 // What the server needs to run: database, GitHub, and which version of the site this is.
 import { connect, migrate, type Database } from '../db/database.ts';
-import { githubReader } from '../github/app.ts';
+import { githubApp } from '../github/app.ts';
 import type { Github } from '../github/client.ts';
 import type { PretendGithub } from '../github/pretend.ts';
 
@@ -39,13 +39,31 @@ export function database(): Promise<Database> {
 /** The invented GitHub, on a developer's computer only. */
 export function pretendGithub(): Promise<PretendGithub> {
   if (demo !== 'local') throw new Error('only for trials');
-  return (kept.commonyardPretend ??= import('../github/pretend.ts').then(({ PretendGithub }) => new PretendGithub()));
+  return (kept.commonyardPretend ??= fillPretend());
 }
+
+/** The invented GitHub starts with the work that the invented people have already sent. */
+async function fillPretend(): Promise<PretendGithub> {
+  const [{ PretendGithub }, { readFile }, db] = await Promise.all([import('../github/pretend.ts'), import('node:fs/promises'), database()]);
+  const github = new PretendGithub();
+  github.image = await readFile(`${process.cwd()}/db/samples/paris.webp`);
+  const { rows } = await db.query<{ repo: string; repo_id: number; author: number; id: number; number: number; sha: string }>(
+    `select p.repo_name as repo, p.repo_id, h.github_id as author, c.pull_id as id, c.pull_number as number, c.head_sha as sha
+     from contributions c join reservations r on r.id = c.reservation_id join tasks t on t.id = r.task_id
+     join projects p on p.id = t.project_id join people h on h.id = r.person_id where r.ended_at is null`);
+  for (const { repo, repo_id: repoId, author: authorId, id, number, sha } of rows) {
+    github.finish(github.open(repo, { repoId, authorId, description: null, id, number, headSha: sha }), 'success');
+  }
+  return github;
+}
+
+/** The GitHub organization that owns the projects. */
+export const organization = () => (demo ? 'exemple' : process.env.GITHUB_ORGANIZATION || 'Commonyard');
 
 /** Null when the GitHub app is not configured. */
 export async function github(): Promise<Github | null> {
   if (demo === 'local') return pretendGithub();
-  const { GITHUB_APP_ID: appId, GITHUB_PRIVATE_KEY: key, GITHUB_ORGANIZATION: organization = 'Commonyard' } = process.env;
+  const { GITHUB_APP_ID: appId, GITHUB_PRIVATE_KEY: key } = process.env;
   // Hosts often keep the key on a single line, with \n written out.
-  return appId && key ? githubReader({ appId, privateKey: key.replaceAll('\\n', '\n'), organization }) : null;
+  return appId && key ? githubApp({ appId, privateKey: key.replaceAll('\\n', '\n'), organization: organization() }) : null;
 }

@@ -38,7 +38,7 @@ let counter = 0;
 const id = async (db: Sql, text: string, values: unknown[]) => (await db.query<{ id: number }>(text, values)).rows[0]!.id;
 
 export const person = (db: Sql, name = 'Nadia') =>
-  id(db, 'insert into people (github_id, github_login, display_name) values ($1, $2, $3) returning id', [++counter, `user${counter}`, name]);
+  id(db, 'insert into people (github_id, github_login, display_name, invited_at) values ($1, $2, $3, now()) returning id', [++counter, `user${counter}`, name]);
 
 export async function project(db: Sql, taskCount = 5) {
   const n = ++counter;

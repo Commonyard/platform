@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { safeReturn } from '../../github/sign-in.ts';
-import { SAMPLE_PEOPLE } from '../../db/samples.ts';
+import { SAMPLE_OWNER, SAMPLE_PEOPLE } from '../../db/samples.ts';
 import { demo, githubApp, visitor } from '../server.ts';
 import { t } from '../texts/fr.ts';
 import { enterAsSample } from './actions.ts';
@@ -27,7 +27,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           <p>{t.signIn.demo}</p>
           <input type="hidden" name="retour" value={back} />
           <div className="actions">
-            {SAMPLE_PEOPLE.map((p) => <button key={p.id} className="button on-panel" name="personne" value={p.id}>{t.signIn.enterAs(p.name)}</button>)}
+            {SAMPLE_PEOPLE.map((p) => <button key={p.id} className="button on-panel" name="personne" value={p.id}>{t.signIn.enterAs(p.name, p.id === SAMPLE_OWNER)}</button>)}
           </div>
         </form>
       )}

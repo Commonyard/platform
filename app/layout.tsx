@@ -26,7 +26,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
             <Link href="/#projets">{t.nav.projects}</Link>
             <Link className={person ? 'roomy' : undefined} href="/#comment">{t.nav.how}</Link>
             {person
-              ? <><Link href="/mes-taches">{t.nav.mine}</Link><Link className="me" href="/compte">{person.displayName}</Link></>
+              ? <>{person.role === 'owner' && <Link href="/gestion">{t.nav.manage}</Link>}<Link href="/mes-taches">{t.nav.mine}</Link><Link className="me" href="/compte">{person.displayName}</Link></>
               : demo !== 'public' && <Link className="me" href="/connexion">{t.nav.signIn}</Link>}
           </nav>
         </header>

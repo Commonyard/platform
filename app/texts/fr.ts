@@ -1,6 +1,10 @@
+import type { ProjectProblem } from '../../core/project.ts';
 import type { EndReason } from '../../core/reservation.ts';
 import type { TaskState } from '../../db/reading.ts';
+import type { Managed, SetupStep } from '../../db/manage.ts';
 import type { Problem, Refusal } from '../../db/reservations.ts';
+import type { Accepted } from '../../worker/accept.ts';
+import type { Creation } from '../../worker/create.ts';
 
 // Every sentence of the site is here, so that it can be translated.
 const count = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
@@ -9,7 +13,7 @@ export const t = {
   title: 'Commonyard',
   description: 'Des logiciels gratuits, faits à plusieurs. Choisis une tâche, et Claude écrit le code à ta place.',
   skip: 'Aller au contenu',
-  nav: { projects: 'Projets', how: 'Comment participer', mine: 'Mes tâches', signIn: 'Se connecter' },
+  nav: { projects: 'Projets', how: 'Comment participer', mine: 'Mes tâches', manage: 'Gestion', signIn: 'Se connecter' },
   footer: { source: 'Voir le code du site', licence: 'Site libre et gratuit (licence AGPL).', demo: 'Version d’essai : les projets et les personnes sont inventés.' },
 
   home: {
@@ -77,6 +81,7 @@ export const t = {
       unfinished: 'Tu as déjà une tâche en cours. Finis-la ou rends-la, puis reviens.',
       too_many: 'Tu as déjà trois tâches en cours. Attends qu’une d’elles soit finie.',
       project_closed: 'Ce projet est en pause. On ne peut pas prendre de tâche pour l’instant.',
+      not_invited: 'Pour l’instant, on participe sur invitation. Le responsable voit que tu t’es inscrit et peut t’inviter.',
       not_allowed: 'Tu ne peux pas prendre de tâche avec ce compte.',
       unknown_task: 'Cette tâche n’existe plus.',
     } satisfies Record<Refusal, string>,
@@ -84,6 +89,7 @@ export const t = {
     taken: (name: string) => `C’est ${name} qui la fait.`,
     doneTitle: 'Elle est faite',
     done: (name: string) => `C’est ${name} qui l’a faite.`,
+    picture: (title: string) => `Image du résultat : ${title}`,
     others: 'Voir les autres tâches',
   },
 
@@ -105,6 +111,12 @@ export const t = {
       text: 'Claude affichera un message qui demande d’être prudent. C’est normal : il le fait dès qu’un texte vient d’un autre site. La tâche utilisera un peu de ton abonnement.',
     },
     wait: { title: 'Laisse-le travailler', text: 'Quand il a fini, il nous envoie son travail. Cette page se met à jour toute seule.' },
+    access: {
+      title: 'Accepte l’invitation de GitHub',
+      text: 'GitHub t’a envoyé une invitation. Sans elle, Claude ne pourra pas nous envoyer son travail. C’est à faire une seule fois par projet.',
+      button: 'Voir l’invitation',
+      soon: 'On prépare ton accès au projet sur GitHub. Ça prend moins d’une minute.',
+    },
     demo: 'Version d’essai : ce projet est inventé, donc Claude ne trouvera pas son code.',
     giveBack: 'Rendre la tâche',
     pull: (n: number) => `Voir le travail envoyé (pull request n° ${n})`,
@@ -150,6 +162,80 @@ export const t = {
     you: 'Choisir une tâche',
   },
 
+  manage: {
+    title: 'Gestion',
+    tabs: { review: 'À relire', projects: 'Projets', people: 'Personnes' },
+    none: 'Rien à relire pour l’instant.',
+    from: (name: string) => `Fait par ${name}`,
+    noPicture: 'Pas d’image pour ce travail',
+    asked: 'Ce qui était demandé',
+    seeCode: 'Voir le code sur GitHub',
+    checksOk: 'Les tests marchent, et les fichiers qui servent à vérifier n’ont pas été touchés.',
+    accept: 'Accepter',
+    acceptText: 'Ce travail sera ajouté au projet tout de suite.',
+    accepting: 'On est en train de l’ajouter au projet.',
+    messageTitle: 'Ou répondre',
+    message: 'Ton message',
+    messageHelp: 'La personne le verra et pourra le donner à Claude. Exemple : « Il manque les arbres sur le trottoir de droite. »',
+    ask: 'Demander une correction',
+    refuse: 'Refuser le travail',
+    needMessage: 'Écris d’abord un message, pour expliquer ta décision.',
+    outcome: {
+      done: 'C’est fait.',
+      changed: 'Le code a changé depuis que tu l’as regardé. On relance les tests, puis tu pourras le relire.',
+      not_ready: 'Un test ne passe plus. Le travail n’a pas été ajouté.',
+      conflict: 'Ce travail ne s’assemble plus avec le projet, qui a changé entre-temps. Demande une correction, par exemple : « Mets ton travail à jour avec la dernière version de main. »',
+      gone: 'Ce travail n’attend plus de relecture.',
+      failed: 'GitHub ne répond pas. Réessaie dans un moment : rien n’est perdu.',
+    } satisfies Record<Accepted | 'failed', string>,
+
+    newProject: 'Créer un projet',
+    noProject: 'Aucun projet pour l’instant.',
+    projectStates: { creating: 'Pas terminé', open: 'Ouvert', paused: 'Arrêté', archived: 'Archivé' } satisfies Record<Managed['state'], string>,
+    form: {
+      name: 'Nom', nameHelp: 'Exemple : Paris en 3D',
+      purpose: 'À quoi il sert', purposeHelp: 'Une ou deux phrases simples. 300 caractères au plus.',
+      slug: 'Adresse (facultatif)', slugHelp: 'Sans rien, on la fabrique avec le nom. Elle devient aussi le nom du dépôt GitHub.',
+      cover: 'Image (facultatif)', coverHelp: 'PNG, JPEG ou WebP. Sans image, on dessine un motif.',
+      rules: 'Règles pour Claude (facultatif)', rulesHelp: 'Exemple : « Le code est en JavaScript, sans bibliothèque. »',
+      create: 'Créer le projet',
+      wait: 'Création…',
+    },
+    formProblem: {
+      name: 'Donne un nom de 1 à 80 caractères.',
+      slug: 'Écris une adresse avec des lettres ou des chiffres.',
+      purpose: 'Explique à quoi il sert, en 300 caractères au plus.',
+      rules: 'Les règles dépassent 5000 caractères.',
+      cover: 'Cette image ne peut pas être utilisée. Essaie un autre fichier.',
+      taken: 'Un projet a déjà cette adresse.',
+    } satisfies Record<ProjectProblem | 'cover' | 'taken', string>,
+    steps: [
+      ['saved', 'Le projet est enregistré'], ['repo', 'Le dépôt GitHub est créé'], ['files', 'Les fichiers de départ sont en place'],
+      ['protected', 'Le projet est protégé'], ['verified', 'La protection est vérifiée'],
+    ] as [SetupStep, string][],
+    continue: 'Continuer la création',
+    creation: {
+      taken: 'Un dépôt GitHub porte déjà ce nom, et il ne vient pas de ce projet. On n’y a pas touché.',
+      unprotected: 'La protection du projet n’est pas complète. Continue pour la remettre.',
+      failed: 'GitHub n’a pas répondu comme prévu. Ce qui est fait est gardé : tu peux continuer.',
+    } satisfies Record<(Creation & { ok: false })['why'], string>,
+    noGithub: 'GitHub n’est pas configuré sur ce site. On ne peut pas créer de projet.',
+    seePage: 'Voir la page publique',
+    seeRepo: 'Voir le dépôt',
+    stop: 'Arrêter le projet', stopText: 'Il disparaît du site, et les tâches en cours sont rendues.',
+    start: 'Rouvrir le projet',
+    addTasks: 'Ajouter des tâches',
+    tasksHelp: 'Une liste au format JSON. Si une ligne est fausse, rien n’est ajouté.',
+    tasksExample: '[\n  { "number": 1, "title": "Rue de Rivoli", "brief": "Construire la rue en 3D : immeubles, trottoirs et arbres." }\n]',
+    tasksAdded: (n: number) => (n > 1 ? `${n} tâches ajoutées.` : '1 tâche ajoutée.'),
+    numberUsed: 'Un de ces numéros est déjà utilisé dans le projet. Rien n’a été ajouté.',
+    taskCount: (accepted: number, total: number) => `${total === 0 ? 'Aucune tâche' : `${accepted} sur ${count(total, 'tâche faite', 'tâches faites')}`}`,
+
+    invite: 'Inviter', invited: 'Peut participer', waiting: 'Attend une invitation', owner: 'Responsable', blocked: 'Compte bloqué',
+    block: 'Bloquer', unblock: 'Débloquer',
+    peopleHelp: 'Seules les personnes invitées peuvent prendre une tâche. Bloquer quelqu’un arrête ses tâches et lui retire l’accès aux projets.',
+  },
+
   signIn: {
     title: 'Se connecter',
     lead: 'Avec ton compte GitHub. C’est lui qui nous dit que le travail envoyé par Claude vient de toi.',
@@ -160,7 +246,7 @@ export const t = {
       'On ne te demandera jamais ton mot de passe Claude.',
     ],
     demo: 'Version d’essai : entre avec une personne inventée.',
-    enterAs: (name: string) => `Entrer comme ${name}`,
+    enterAs: (name: string, isOwner: boolean) => `Entrer comme ${name}${isOwner ? ' (responsable)' : ''}`,
     closed: 'Sur cette version d’essai, tu peux tout regarder, mais pas te connecter.',
     missing: 'La connexion n’est pas encore configurée sur ce site.',
     failed: 'La connexion n’a pas marché. Tu peux réessayer.',

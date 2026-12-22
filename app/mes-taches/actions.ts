@@ -7,7 +7,8 @@ import { findProject, findTask, myWork } from '../../db/reading.ts';
 import { expireAll, giveBack, reserve } from '../../db/reservations.ts';
 import { round } from '../../worker/follow.ts';
 import { allowed, database, demo } from '../server.ts';
-import { pretendGithub } from '../settings.ts';
+import { github as readGithub, pretendGithub } from '../settings.ts';
+import { updateMembers } from '../../worker/members.ts';
 
 const PAGE = '/mes-taches';
 
@@ -22,6 +23,12 @@ export async function takeTask(form: FormData): Promise<void> {
   // Someone's time may have just ended, a few seconds before the next round.
   await expireAll(db);
   const answer = await reserve(db, person.id, task.id);
+  if (answer.ok) {
+    // Prepare their access now. If GitHub is slow, the next round will do it.
+    const github = await readGithub();
+    const { rows: [repo] } = await db.query<{ id: number; repo_name: string }>('select id, repo_name from projects where id = $1', [project.id]);
+    if (github && repo) await updateMembers(db, github, repo).catch((error: Error) => console.error('access:', error.message));
+  }
   revalidatePath('/', 'layout');
   redirect(answer.ok ? PAGE : `${page}?refus=${answer.why}`);
 }

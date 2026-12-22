@@ -114,4 +114,16 @@ summary { font-weight: 600; cursor: pointer; } details p { margin-block: 14px 18
 .pretend { margin-top: 28px; padding: 20px 24px; border: 2px dashed var(--off); border-radius: 20px; } .pretend .actions { margin-top: 14px; }
 .after { margin-top: 64px; }
 @media (max-width: 820px) { .todo > li { padding-left: 0; } .todo > li::before { position: static; margin-bottom: 10px; } .work { margin-inline: -8px; } }
-@media (max-width: 560px) { .top nav .roomy { display: none; } }
+@media (max-width: 560px) { .top nav .roomy { display: none; } .top nav { flex-wrap: wrap; row-gap: 0; } }
+
+/* Gestion */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; } .tabs a[aria-current] { background: var(--ink); color: var(--back); }
+.count { margin-left: 8px; padding: 0 8px; border-radius: 10px; background: var(--blue); color: #fff; font-size: 14px; }
+.reviews { margin-top: 40px; } .review { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(28px, 4vw, 56px); align-items: start; margin-top: 32px; }
+.review .cover, .result-picture { border: 1px solid var(--line); object-fit: contain; aspect-ratio: auto; } .result-picture { margin-top: 28px; }
+.blank { display: grid; place-items: center; aspect-ratio: 3 / 2; border-radius: 22px; background: var(--fill); color: var(--soft); }
+.fields { display: grid; gap: 28px; margin-top: 36px; } .fields .button { justify-self: start; } .fields p { margin-top: 4px; }
+.fields input:not([type=checkbox]), .fields textarea { width: 100%; margin-top: 10px; } textarea { padding: 14px 18px; border: 1px solid light-dark(#8a9099, #6d737c); border-radius: 14px; background: var(--back); color: var(--ink); font: inherit; resize: vertical; } textarea.data { font: 400 15px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.setup { display: grid; gap: 12px; margin-top: 28px; } .setup li { display: flex; align-items: center; gap: 14px; color: var(--soft); } .setup li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--off); } .setup .ok { color: var(--ink); } .setup .ok::before { background: var(--accent); }
+.people li { flex-wrap: wrap; } .people li > div { flex: 1 1 200px; } .people form { margin: 0; } .tasks li.row { display: flex; align-items: center; gap: 10px 16px; padding: 14px 0; } .tasks li.row > .tag { display: inline-block; padding: 4px 12px; } .tasks li.row > :not(.tag) { padding: 0; }
+@media (max-width: 820px) { .review { grid-template-columns: 1fr; } }
