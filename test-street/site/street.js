@@ -113,7 +113,7 @@ for (let lot = 1; lot <= LOTS; lot++) byLot.has(lot) ? building(byLot.get(lot)) 
 const summary = `${list.length} of ${LOTS} plots built. Drag to look around, scroll to move closer.`;
 info.textContent = summary;
 
-let turn = 0, tilt = 0.24, distance = 46;
+let turn = 0.22, tilt = 0.3, distance = 60;
 const draw = () => {
   camera.position.set(Math.sin(turn) * Math.cos(tilt) * distance, 4 + Math.sin(tilt) * distance, Math.cos(turn) * Math.cos(tilt) * distance);
   camera.lookAt(0, 5, 0);
