@@ -1,0 +1,160 @@
+# 3. Conception détaillée de la première version
+
+La base de données est décrite dans [`schema.sql`](schema.sql). Ce document explique le reste.
+
+## Les écrans
+
+| Adresse | Qui | Contenu |
+| --- | --- | --- |
+| `/` | Tous | Ce qu'est Commonyard, en une image et une phrase. Les projets en cours. |
+| `/projets/:projet` | Tous | Le but, l'avancement, les tâches libres, les dernières contributions acceptées. |
+| `/projets/:projet/taches/:numero` | Tous | La consigne, l'état, et le bouton « Réserver ». |
+| `/ma-tache` | Contributeur | La tâche réservée : temps restant, consigne complète, bouton pour ouvrir Claude, résultat des contrôles. |
+| `/personnes/:numero` | Tous | Le nom choisi et ce que la personne a construit. |
+| `/compte` | Contributeur | Changer de nom, supprimer son compte. |
+| `/gestion` | Responsable | Contributions à relire, projets, personnes. |
+| `/gestion/projets/nouveau` | Responsable | Formulaire de création, puis avancement étape par étape. |
+| `/gestion/contributions/:id` | Responsable | Image, fichiers modifiés, contrôles, et les trois décisions. |
+
+Le site commence en français. Tous les textes sont rangés au même endroit, pour pouvoir le traduire.
+
+## La vie d'une réservation
+
+| Quand | Ce qui se passe | Nouvel état | Temps restant |
+| --- | --- | --- | --- |
+| Une personne réserve une tâche libre | Un code est créé | `reserved` | 4 heures |
+| Une pull request valable arrive | Elle est reliée à la tâche | `checking` | Arrêté |
+| Un contrôle échoue | La personne voit quoi corriger | `correction` | 48 heures |
+| Tous les contrôles réussissent | Elle passe chez le responsable | `review` | Arrêté |
+| Le code change | On oublie la relecture et l'image | `checking` | Arrêté |
+| Le responsable demande une correction | Son message est affiché | `correction` | 48 heures |
+| Le responsable accepte et GitHub fusionne | Le travail apparaît sur le projet | Fin : `accepted` | |
+| Le responsable refuse | La raison est affichée, la tâche redevient libre | Fin : `refused` | |
+| Le temps est écoulé | La tâche redevient libre | Fin : `expired` | |
+| La personne annule ou ferme sa pull request | La tâche redevient libre | Fin : `cancelled` | |
+| Le projet est arrêté ou la personne bloquée | La tâche redevient libre | Fin : `stopped` | |
+
+Tout autre passage est une erreur : il est refusé et noté dans le journal.
+
+**Combien de tâches à la fois ?** Une seule tâche où rien n'a encore été renvoyé, et trois en tout en comptant celles qui attendent une relecture. Sinon, quelqu'un de motivé resterait bloqué tant que le responsable n'a pas relu.
+
+## La consigne envoyée à Claude
+
+```text
+Projet : {nom du projet}
+Tâche {numéro} : {titre}
+
+{consigne écrite par le responsable}
+
+Suis les règles du fichier CLAUDE.md. Fais seulement cette tâche.
+Quand c'est terminé, ouvre une pull request vers main et écris cette ligne, seule, dans sa description :
+Commonyard: CY-7K3M9QRT
+Si tu ne peux pas envoyer ton travail, explique-le à la personne et arrête-toi.
+```
+
+- Une seule fonction fabrique ce texte. La page affiche son résultat et le bouton l'utilise tel quel.
+- La consigne fait 2 000 caractères au plus. Les détails vont dans des fichiers du projet.
+- Le bouton ouvre `https://claude.ai/code` avec `repositories` et `prompt`.
+
+## Suivre GitHub
+
+Toutes les 30 secondes, le site demande à GitHub les pull requests qui ont bougé dans chaque projet ouvert. Il n'attend pas de messages de GitHub.
+
+C'est plus simple et plus sûr : pas d'adresse publique à protéger contre les faux messages, rien à rattraper après une panne, et le site marche aussi sur l'ordinateur d'un développeur. Si les projets deviennent trop nombreux, on ajoutera les messages de GitHub en plus.
+
+Pour chaque pull request :
+
+1. **Relier.** Chercher la ligne `Commonyard:`. Vérifier le code, l'auteur, le dépôt et la branche visée. Sinon, l'ignorer.
+2. **Regarder les fichiers modifiés.** Le site lit lui-même la liste chez GitHub. Un changement dans `.github/`, `checks/` ou `CLAUDE.md` met la contribution en correction, même si les contrôles sont verts.
+3. **Lire les contrôles** de la dernière version du code, produits par GitHub Actions et rien d'autre.
+4. **Prendre l'image**, si le projet en produit une. Elle est décodée, réduite et réenregistrée par le site. Une image trop lourde ou illisible est ignorée.
+
+Une pull request créée avant la fin du délai compte, même si le site la voit après, tant que personne d'autre n'a repris la tâche.
+
+## Accepter une contribution
+
+1. Relire l'état chez GitHub : version, contrôles, fichiers.
+2. Si la version n'est plus celle affichée au responsable, arrêter et lui demander de relire.
+3. Enregistrer la version acceptée.
+4. Demander la fusion de cette version précise.
+5. Terminer la réservation.
+
+Si le site s'arrête entre 4 et 5, le passage suivant voit que la pull request est fusionnée et termine le travail. Si GitHub refuse la fusion, la contribution revient en relecture avec l'explication.
+
+## Créer un projet
+
+| Étape | Action | En cas de reprise |
+| --- | --- | --- |
+| `saved` | Enregistrer le formulaire | |
+| `repo` | Créer le dépôt | S'il existe déjà avec la marque de ce projet, le reprendre. Sinon, arrêter : le nom est pris. |
+| `files` | Déposer le modèle | Comparer et n'ajouter que ce qui manque |
+| `protected` | Poser les deux règles sur `main` | Remplacer les règles du même nom |
+| `verified` | Relire les règles, puis ouvrir | |
+
+La marque est le numéro du projet, écrit dans la description du dépôt.
+
+Les deux règles ont été essayées sur le vrai GitHub le 22 décembre 2026 :
+
+- **`only-commonyard`** : seule l'application peut modifier `main`, et seulement par une pull request.
+- **`checks-without-exception`** : pull request et contrôles obligatoires, sans exception, même pour l'application et le propriétaire.
+
+## Connexion
+
+- On se connecte avec GitHub. Le site demande seulement l'identité, puis jette l'accès reçu.
+- La session est gardée dans un cookie que le code de la page ne peut pas lire. Elle dure 30 jours.
+- Chaque action vérifie la personne, son rôle et si elle est bloquée. Cacher un bouton ne suffit pas.
+- Le premier responsable est désigné par son identifiant GitHub dans la configuration du serveur.
+
+## Quand quelque chose ne va pas
+
+| Situation | Ce que la personne lit |
+| --- | --- |
+| Tâche prise entre-temps | « Quelqu'un vient de prendre cette tâche. En voici d'autres. » |
+| Déjà une tâche en attente | « Tu as déjà une tâche en cours. Termine-la ou annule-la. » |
+| Délai passé | « Ta réservation est terminée. Si la tâche est encore libre, tu peux la reprendre. » |
+| Contrôle échoué | Le nom du contrôle, ce qui ne va pas, et une phrase à copier pour que Claude corrige |
+| Fichier protégé modifié | « Ta contribution modifie des fichiers réservés au projet : … Demande à Claude de les remettre comme avant. » |
+| GitHub ne répond pas | « GitHub ne répond pas. Ton travail n'est pas perdu, on réessaie. » |
+| Invitation non acceptée | « Accepte d'abord l'invitation de GitHub », avec le lien |
+
+## Tests unitaires
+
+| N° | Partie | On vérifie | Besoins |
+| --- | --- | --- | --- |
+| U01 | États | Chaque ligne du tableau, et le refus de tous les autres passages | B10, B11, B12, B21 |
+| U02 | Base | Les règles de `schema.sql` : une tâche, une personne, projet non vérifié, journal | B02, B10, B12 |
+| U03 | Code de réservation | Format, absence de caractères ambigus, lecture dans une description | B16, B17 |
+| U04 | Reconnaissance | Mauvais auteur, mauvais dépôt, mauvaise branche, code terminé, deux codes | B17 |
+| U05 | Consigne | Texte exact, accents, symboles, longueur maximale, lien | B13, B14 |
+| U06 | Fichiers protégés | Ajout, modification, suppression, renommage depuis et vers un dossier protégé | B19 |
+| U07 | Contrôles | Réussi, échoué, absent, annulé, en cours, venant d'une autre application | B18, B22 |
+| U08 | Import de tâches | Ligne fausse, numéro en double, fichier vide : tout ou rien | B07 |
+| U09 | Droits | Chaque action pour chaque rôle, et pour une personne bloquée | B04, B21, B28 |
+| U10 | Image | Trop lourde, trop grande, faux format, image piégée | B20 |
+| U11 | Création | Reprise à chaque étape, nom déjà pris | B01, B03, B05 |
+| U12 | Textes | Un nom contenant du code s'affiche comme du texte | B09, B23, B24 |
+| U13 | Suppression du compte | Plus de nom ni de compte GitHub dans la base, travail gardé | B25 |
+
+B06, B08, B15, B26 et B27 se vérifient aux niveaux au-dessus.
+
+## Rangement du code
+
+```text
+app/               pages et actions du site
+core/              règles pures : états, codes, consigne, droits (sans base ni réseau)
+db/                base de données
+github/            tout ce qui parle à GitHub ; les réglages de dépôts sont à part
+worker/            suivi de GitHub et réservations expirées
+project-template/  fichiers de départ d'un projet
+```
+
+## Ordre de construction
+
+1. **Règles et base** : `core/` et `db/`, avec U01 à U09.
+2. **Voir** : connexion, projets et tâches, avec des données d'exemple.
+3. **Réserver** : réservation, consigne, ouverture de Claude.
+4. **Revenir** : suivi de GitHub, contrôles, correction.
+5. **Accepter** : relecture, fusion, page des personnes.
+6. **Créer** : nouveau projet depuis le site, puis Paris 3D.
+
+Chaque étape est une ou plusieurs pull requests, avec ses tests.

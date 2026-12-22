@@ -48,7 +48,7 @@ Chaque besoin a un test. Le besoin est rempli quand son test réussit.
 | B09 | Le contributeur se connecte avec GitHub et choisit le nom affiché sur son travail. | Choisir un pseudo : c'est lui qui apparaît partout sur le site, pas le vrai nom. |
 | B10 | Il réserve une tâche libre. Deux personnes ne peuvent pas avoir la même. | Deux comptes réservent la même tâche au même moment : un seul l'obtient, l'autre reçoit un message clair. |
 | B11 | Une réservation dure 4 heures. Sans contribution, la tâche redevient libre. | Réserver, laisser passer le délai : la tâche est de nouveau libre. |
-| B12 | Il ne peut avoir qu'une réservation à la fois, et peut l'annuler. | Tenter une deuxième réservation : refus. Annuler la première : la deuxième marche. |
+| B12 | Il ne peut pas garder deux tâches sans avoir rien renvoyé, ni en avoir plus de trois en cours. Il peut annuler. | Tenter une deuxième réservation sans avoir rien renvoyé : refus. Renvoyer ou annuler la première : la deuxième marche. À la quatrième en cours : refus. |
 | B13 | Avant de lancer, il lit la consigne complète et sait que Claude affichera un message de prudence, et que la tâche utilisera son quota. | Vérifier que la consigne affichée est exactement celle envoyée à Claude. |
 | B14 | Un bouton ouvre Claude avec le dépôt et la consigne déjà remplis. | Cliquer : il ne reste qu'à appuyer sur Envoyer. |
 | B15 | Le site ne demande et ne garde jamais un mot de passe ou un accès Claude. | Relire les écrans et la base de données : rien de ce type n'existe. |
