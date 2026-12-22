@@ -3,18 +3,11 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { may, type Action } from '../core/rights.ts';
-import { connect, migrate, type Database } from '../db/database.ts';
 import { readSession, type Account } from '../db/people.ts';
 import type { GithubApp } from '../github/sign-in.ts';
+import { database, demo } from './settings.ts';
 
-/**
- * Without DATABASE_URL, the site can run with invented projects:
- * - "local", on a developer's computer: you can sign in as an invented person;
- * - "public", online with SITE_DEMO=public: anyone can look, nobody can sign in or change anything.
- */
-export const demo: 'local' | 'public' | null = process.env.DATABASE_URL ? null
-  : process.env.NODE_ENV !== 'production' ? 'local'
-  : process.env.SITE_DEMO === 'public' ? 'public' : null;
+export { database, demo };
 
 export const siteUrl = () => {
   const url = process.env.SITE_URL ?? (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3000');
@@ -27,29 +20,6 @@ export function githubApp(): GithubApp | null {
   if (demo === 'public') return null;
   const { GITHUB_CLIENT_ID: clientId, GITHUB_CLIENT_SECRET: clientSecret } = process.env;
   return clientId && clientSecret ? { clientId, clientSecret } : null;
-}
-
-async function open(): Promise<Database> {
-  if (process.env.DATABASE_URL) {
-    const db = connect(process.env.DATABASE_URL);
-    await migrate(db);
-    return db;
-  }
-  if (!demo) throw new Error('DATABASE_URL is missing');
-  const [{ local }, { addSamples }] = await Promise.all([import('../db/local.ts'), import('../db/samples.ts')]);
-  const db = local();
-  await migrate(db);
-  await addSamples(db);
-  return db;
-}
-
-// Kept on globalThis: in development, this file is loaded again after each change.
-const kept = globalThis as { commonyardDatabase?: Promise<Database> };
-export function database(): Promise<Database> {
-  return (kept.commonyardDatabase ??= open().catch((error) => {
-    kept.commonyardDatabase = undefined; // try again at the next visit
-    throw error;
-  }));
 }
 
 // "__Host-" makes browsers refuse a cookie set by another address.

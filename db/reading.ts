@@ -1,6 +1,7 @@
 // Everything the public pages show. Only open projects and chosen names leave this file.
-import type { Status } from '../core/reservation.ts';
+import type { EndReason, Status } from '../core/reservation.ts';
 import type { Sql } from './database.ts';
+import type { Problem } from './reservations.ts';
 
 export type TaskState = 'free' | 'accepted' | Status;
 export type Progress = { total: number; accepted: number; active: number; free: number };
@@ -64,3 +65,36 @@ export async function findPerson(sql: Sql, id: number): Promise<PersonPage | nul
      where r.person_id = $1 and r.end_reason = 'accepted' and p.state = 'open' order by r.ended_at desc, r.id desc`, [id]);
   return { ...person, work };
 }
+
+export type MyWork = {
+  id: number;
+  state: Status;
+  code: string;
+  expiresAt: Date | null;
+  task: { number: number; title: string; brief: string };
+  project: { slug: string; name: string; repository: string };
+  pullNumber: number | null;
+  problems: Problem[];
+  message: string | null;
+};
+export type MyPast = { id: number; at: Date; reason: EndReason; message: string | null; number: number; title: string; slug: string; project: string };
+
+/** The tasks a person is working on, most urgent first. */
+export async function myWork(sql: Sql, personId: number): Promise<MyWork[]> {
+  const { rows } = await sql.query<Omit<MyWork, 'task' | 'project'> & Record<'title' | 'brief' | 'slug' | 'name' | 'repository', string> & { number: number }>(
+    `select r.id, r.status as state, r.code, r.expires_at as "expiresAt", t.number, t.title, t.brief, p.slug, p.name, p.repo_name as repository,
+            c.pull_number as "pullNumber", coalesce(c.problems, '[]') as problems, c.message
+     from reservations r join tasks t on t.id = r.task_id join projects p on p.id = t.project_id
+     left join contributions c on c.reservation_id = r.id
+     where r.person_id = $1 and r.ended_at is null order by r.expires_at nulls last, r.id`, [personId]);
+  return rows.map(({ number, title, brief, slug, name, repository, ...work }) =>
+    ({ ...work, task: { number, title, brief }, project: { slug, name, repository } }));
+}
+
+/** What became of a person's latest tasks. */
+export const myPast = async (sql: Sql, personId: number, limit = 10) =>
+  (await sql.query<MyPast>(
+    `select r.id, r.ended_at as at, r.end_reason as reason, c.message, t.number, t.title, p.slug, p.name as project
+     from reservations r join tasks t on t.id = r.task_id join projects p on p.id = t.project_id
+     left join contributions c on c.reservation_id = r.id
+     where r.person_id = $1 and r.ended_at is not null order by r.ended_at desc, r.id desc limit $2`, [personId, limit])).rows;

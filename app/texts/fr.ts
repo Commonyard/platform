@@ -1,4 +1,6 @@
+import type { EndReason } from '../../core/reservation.ts';
 import type { TaskState } from '../../db/reading.ts';
+import type { Problem, Refusal } from '../../db/reservations.ts';
 
 // Every sentence of the site is here, so that it can be translated.
 const count = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
@@ -7,7 +9,7 @@ export const t = {
   title: 'Commonyard',
   description: 'Des logiciels gratuits, faits à plusieurs. Choisis une tâche, et Claude écrit le code à ta place.',
   skip: 'Aller au contenu',
-  nav: { projects: 'Projets', how: 'Comment participer', signIn: 'Se connecter' },
+  nav: { projects: 'Projets', how: 'Comment participer', mine: 'Mes tâches', signIn: 'Se connecter' },
   footer: { source: 'Voir le code du site', licence: 'Site libre et gratuit (licence AGPL).', demo: 'Version d’essai : les projets et les personnes sont inventés.' },
 
   home: {
@@ -65,12 +67,81 @@ export const t = {
     } satisfies Record<TaskState, string>,
     todo: 'Ce qu’il faut faire',
     freeTitle: 'Personne ne l’a encore prise',
-    soon: 'Bientôt, tu pourras la prendre ici. On est en train de construire cette partie du site.',
+    freeText: 'Si tu la prends, elle est à toi pendant 4 heures. Tu peux la rendre quand tu veux.',
+    take: 'Prendre cette tâche',
+    closed: 'Sur cette version d’essai, tu peux tout regarder, mais pas prendre de tâche.',
+    mineTitle: 'C’est toi qui la fais',
+    mineLink: 'Continuer',
+    refused: {
+      taken: 'Quelqu’un vient de la prendre. Choisis-en une autre.',
+      unfinished: 'Tu as déjà une tâche en cours. Finis-la ou rends-la, puis reviens.',
+      too_many: 'Tu as déjà trois tâches en cours. Attends qu’une d’elles soit finie.',
+      project_closed: 'Ce projet est en pause. On ne peut pas prendre de tâche pour l’instant.',
+      not_allowed: 'Tu ne peux pas prendre de tâche avec ce compte.',
+      unknown_task: 'Cette tâche n’existe plus.',
+    } satisfies Record<Refusal, string>,
     takenTitle: 'Elle est déjà prise',
     taken: (name: string) => `C’est ${name} qui la fait.`,
     doneTitle: 'Elle est faite',
     done: (name: string) => `C’est ${name} qui l’a faite.`,
     others: 'Voir les autres tâches',
+  },
+
+  mine: {
+    title: 'Mes tâches',
+    none: 'Tu n’as pas de tâche en ce moment.',
+    choose: 'Choisir une tâche',
+    left: 'Il te reste',
+    over: 'Le temps est écoulé',
+    duration: (minutes: number) => {
+      const [days, hours, rest] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60];
+      if (days) return `${count(days, 'jour', 'jours')}${hours ? ` et ${hours} h` : ''}`;
+      return hours ? `${hours} h ${String(rest).padStart(2, '0')}` : `${Math.max(1, rest)} min`;
+    },
+    read: { title: 'Lis ce que Claude va recevoir', text: 'C’est ce texte, et rien d’autre, qui sera envoyé à Claude.' },
+    open: {
+      title: 'Ouvre Claude et appuie sur Envoyer',
+      button: 'Ouvrir Claude',
+      text: 'Claude affichera un message qui demande d’être prudent. C’est normal : il le fait dès qu’un texte vient d’un autre site. La tâche utilisera un peu de ton abonnement.',
+    },
+    wait: { title: 'Laisse-le travailler', text: 'Quand il a fini, il nous envoie son travail. Cette page se met à jour toute seule.' },
+    demo: 'Version d’essai : ce projet est inventé, donc Claude ne trouvera pas son code.',
+    giveBack: 'Rendre la tâche',
+    pull: (n: number) => `Voir le travail envoyé (pull request n° ${n})`,
+    checking: { title: 'Ton travail est arrivé', text: 'On lance les tests. Ça prend quelques minutes.' },
+    review: { title: 'Les tests marchent', text: 'Une personne va regarder le résultat. Tu n’as rien à faire, et tu peux prendre une autre tâche.' },
+    correction: { title: 'Il y a quelque chose à corriger', copy: 'Copie ce message et envoie-le à Claude, dans la même conversation :' },
+    problem: (p: Problem) => p.kind === 'check' ? `Le test « ${p.name} » ne passe pas.`
+      : p.kind === 'protected' ? `Le fichier « ${p.name} » ne doit pas être modifié : il sert à vérifier le travail.`
+      : 'Il y a trop de fichiers modifiés pour une seule tâche.',
+    /** Sent to Claude by the person. */
+    fix: (pull: number, problems: Problem[], message: string | null) => [
+      `Il faut corriger la pull request n° ${pull} :`,
+      ...problems.map((p) => p.kind === 'check' ? `- le test « ${p.name} » échoue. Regarde pourquoi et corrige ton code, sans toucher au test ;`
+        : p.kind === 'protected' ? `- remets le fichier « ${p.name} » exactement comme avant ;`
+        : '- elle modifie trop de fichiers. Garde seulement ce qui est utile à la tâche ;'),
+      ...(message ? [`- la personne qui a relu demande : ${message}`] : []),
+      'Envoie la correction dans la même pull request.',
+    ].join('\n'),
+    copy: 'Copier',
+    copied: 'Copié',
+    pastTitle: 'Avant',
+    past: {
+      accepted: 'Validée et ajoutée au projet',
+      refused: 'Pas gardée',
+      expired: 'Temps écoulé',
+      cancelled: 'Rendue',
+      stopped: 'Arrêtée avec le projet',
+    } satisfies Record<EndReason, string>,
+    pretend: {
+      title: 'Pour essayer sans Claude',
+      text: 'Ces boutons n’existent que sur cet ordinateur. Ils font comme si Claude ou les tests avaient répondu.',
+      send: 'Claude envoie son travail',
+      pass: 'Les tests réussissent',
+      fail: 'Les tests échouent',
+      touch: 'Claude modifie un fichier interdit',
+      fix: 'Claude envoie une correction',
+    },
   },
 
   person: {

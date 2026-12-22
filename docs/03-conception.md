@@ -9,7 +9,7 @@ La base de données est décrite dans [`db/migrations/`](../db/migrations/). Ce 
 | `/` | Tous | Ce qu'est Commonyard, en une image et une phrase. Les projets en cours. |
 | `/projets/:projet` | Tous | Le but, l'avancement, les tâches libres, les dernières contributions acceptées. |
 | `/projets/:projet/taches/:numero` | Tous | La consigne, l'état, et le bouton « Réserver ». |
-| `/ma-tache` | Contributeur | La tâche réservée : temps restant, consigne complète, bouton pour ouvrir Claude, résultat des contrôles. |
+| `/mes-taches` | Contributeur | Ses tâches en cours : temps restant, consigne complète, bouton pour ouvrir Claude, résultat des contrôles. |
 | `/personnes/:numero` | Tous | Le nom choisi et ce que la personne a construit. |
 | `/compte` | Contributeur | Changer de nom, supprimer son compte. |
 | `/gestion` | Responsable | Contributions à relire, projets, personnes. |
@@ -69,9 +69,13 @@ Pour chaque pull request :
 1. **Relier.** Chercher la ligne `Commonyard:`. Vérifier le code, l'auteur, le dépôt et la branche visée. Sinon, l'ignorer.
 2. **Regarder les fichiers modifiés.** Le site lit lui-même la liste chez GitHub. Un changement dans `.github/`, `checks/` ou `CLAUDE.md` met la contribution en correction, même si les contrôles sont verts.
 3. **Lire les contrôles** de la dernière version du code, produits par GitHub Actions et rien d'autre.
-4. **Prendre l'image**, si le projet en produit une. Elle est décodée, réduite et réenregistrée par le site. Une image trop lourde ou illisible est ignorée.
+4. **Prendre l'image**, si le projet en produit une (étape 5). Elle est décodée, réduite et réenregistrée par le site. Une image trop lourde ou illisible est ignorée.
 
-Une pull request créée avant la fin du délai compte, même si le site la voit après, tant que personne d'autre n'a repris la tâche.
+Une pull request créée avant la fin du délai compte, même si le site la voit après, tant que personne d'autre n'a repris la tâche. Si GitHub ne répond pas pour un projet, aucune réservation de ce projet n'expire en attendant.
+
+Une seule pull request compte par réservation : la première. La fermer rend la tâche.
+
+Le suivi tourne dans le même programme que le site. Il faut donc un hébergement toujours allumé pour le vrai site. La démonstration en ligne n'en a pas besoin.
 
 ## Accepter une contribution
 
@@ -113,7 +117,7 @@ Les deux règles ont été essayées sur le vrai GitHub le 22 décembre 2026 :
 | --- | --- |
 | Tâche prise entre-temps | « Quelqu'un vient de prendre cette tâche. En voici d'autres. » |
 | Déjà une tâche en attente | « Tu as déjà une tâche en cours. Termine-la ou annule-la. » |
-| Délai passé | « Ta réservation est terminée. Si la tâche est encore libre, tu peux la reprendre. » |
+| Délai passé | La tâche apparaît dans « Avant », avec « Temps écoulé ». |
 | Contrôle échoué | Le nom du contrôle, ce qui ne va pas, et une phrase à copier pour que Claude corrige |
 | Fichier protégé modifié | « Ta contribution modifie des fichiers réservés au projet : … Demande à Claude de les remettre comme avant. » |
 | GitHub ne répond pas | « GitHub ne répond pas. Ton travail n'est pas perdu, on réessaie. » |
@@ -149,6 +153,10 @@ github/            tout ce qui parle à GitHub ; les réglages de dépôts sont 
 worker/            suivi de GitHub et réservations expirées
 project-template/  fichiers de départ d'un projet
 ```
+
+## Où on en est
+
+Les étapes 1 à 4 sont faites. Sur l'ordinateur d'un développeur, des boutons font comme si Claude et les tests avaient répondu, pour essayer tout le parcours.
 
 ## Ordre de construction
 

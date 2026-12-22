@@ -12,6 +12,8 @@ export type Reservation = {
   ended_at: Date | null;
   end_reason: EndReason | null;
 };
+/** What is wrong with the last version of a contribution. */
+export type Problem = { kind: 'check' | 'protected'; name: string } | { kind: 'too_big' };
 export type Refusal = 'unknown_task' | 'project_closed' | 'not_allowed' | 'too_many' | 'taken' | 'unfinished';
 
 export const note = (sql: Sql, personId: number | null, action: string, subject: string, details: object = {}) =>
@@ -75,10 +77,11 @@ export async function applyEvent(
   return changed;
 }
 
-/** Frees the tasks whose time is over. Returns how many. */
-export async function expireAll(db: Database, now = new Date()): Promise<number> {
+/** Frees the tasks whose time is over, except in these projects. Returns how many. */
+export async function expireAll(db: Database, now = new Date(), exceptProjects: number[] = []): Promise<number> {
   const late = (await db.query<{ id: number }>(
-    'select id from reservations where ended_at is null and expires_at <= $1 order by id', [now])).rows;
+    `select r.id from reservations r join tasks t on t.id = r.task_id
+     where r.ended_at is null and r.expires_at <= $1 and t.project_id <> all($2::bigint[]) order by r.id`, [now, exceptProjects])).rows;
   let count = 0;
   for (const { id } of late) {
     // Read again under lock: work may have arrived in the meantime.
@@ -89,4 +92,13 @@ export async function expireAll(db: Database, now = new Date()): Promise<number>
     });
   }
   return count;
+}
+
+/** Gives a task back. Only the person who holds it can. */
+export async function giveBack(db: Database, personId: number, reservationId: number, now = new Date()): Promise<boolean> {
+  return db.transaction(async (sql) => {
+    const own = (await sql.query('select 1 from reservations where id = $1 and person_id = $2 and ended_at is null for update',
+      [reservationId, personId])).rows.length;
+    return own > 0 && (await applyEvent(sql, reservationId, 'cancelled', personId, now)) !== null;
+  });
 }
