@@ -8,7 +8,7 @@ The first real project will be a 3D Paris that anyone can visit, where each pers
 
 ## Where we are
 
-This has only just started. The [plan](docs/README.md) is written (in French for now), and the site is being built. On your own computer, you can already take a task and follow it until the review.
+This has only just started. The [plan](docs/README.md) is written (in French for now), and the site is being built. On your own computer, you can already try everything with invented projects: take a task, review work (sign in as Alex), and create a project.
 
 In parallel, we are testing the one thing everything else depends on: can someone who has never seen this repository click a link, let their Claude do a small task, and have the result come back here?
 

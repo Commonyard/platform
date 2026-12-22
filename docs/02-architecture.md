@@ -105,6 +105,8 @@ Une personne invitée peut être imprudente, et un compte peut être volé. On p
 - lire et écrire les pull requests ;
 - lire les résultats des contrôles et l'image qu'ils produisent.
 
+Dans l'application GitHub, cela donne : Administration, Contents, Pull requests et Workflows en écriture ; Actions et Checks en lecture. Elle est installée sur tous les dépôts de l'organisation, pour voir ceux qu'elle crée. Le site demande à chaque fois un accès limité à ce qu'il fait : lire en temps normal, écrire dans un seul dépôt quand il le faut.
+
 Créer des dépôts demande un droit puissant. Il ne sert qu'à la création, aux réglages et aux invitations, dans une partie du code séparée du reste.
 
 ## Tests d'intégration
@@ -123,7 +125,7 @@ Créer des dépôts demande un droit puissant. Il ne sert qu'à la création, au
 | I10 | Image produite, réenregistrée et affichée | B20 |
 | I11 | Fusion refusée si un contrôle échoue ou si le code a changé | B21, B22 |
 | I12 | Contribution acceptée visible sur le projet et sur la page de la personne | B23, B24 |
-| I13 | Arrêt d'un projet, blocage d'une personne et retrait de son accès | B28 |
+| I13 | Arrêt d'un projet, invitation, blocage d'une personne et retrait de son accès | B28, B29 |
 
 B08 et B26 se vérifient avec de vraies personnes et de vrais appareils, pas à ce niveau.
 

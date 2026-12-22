@@ -45,6 +45,6 @@ export const visitor = cache(async (): Promise<Account | null> => {
 export async function allowed(action: Action, page: string): Promise<Account> {
   const person = await visitor();
   if (!person) redirect(`/connexion?retour=${encodeURIComponent(page)}`);
-  if (!may(person, action)) redirect('/');
+  if (!may(person, action)) redirect(person.blocked ? '/compte' : '/'); // the account page says it is blocked
   return person;
 }

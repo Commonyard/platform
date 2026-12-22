@@ -14,7 +14,7 @@ export type Reservation = {
 };
 /** What is wrong with the last version of a contribution. */
 export type Problem = { kind: 'check' | 'protected'; name: string } | { kind: 'too_big' };
-export type Refusal = 'unknown_task' | 'project_closed' | 'not_allowed' | 'too_many' | 'taken' | 'unfinished';
+export type Refusal = 'not_invited' | 'unknown_task' | 'project_closed' | 'not_allowed' | 'too_many' | 'taken' | 'unfinished';
 
 export const note = (sql: Sql, personId: number | null, action: string, subject: string, details: object = {}) =>
   sql.query('insert into journal (person_id, action, subject, details) values ($1, $2, $3, $4)',
@@ -28,8 +28,11 @@ export async function reserve(
   try {
     return await db.transaction(async (sql) => {
       // Locking the person makes their own requests take turns, so the limit cannot be passed.
-      const person = (await sql.query('select 1 from people where id = $1 and blocked_at is null and deleted_at is null for update', [personId])).rows[0];
+      const person = (await sql.query<{ invited: boolean }>(
+        `select invited_at is not null or role = 'owner' as invited from people
+         where id = $1 and blocked_at is null and deleted_at is null for update`, [personId])).rows[0];
       if (!person) return refuse('not_allowed');
+      if (!person.invited) return refuse('not_invited');
       const task = (await sql.query<{ state: string }>(
         'select p.state from tasks t join projects p on p.id = t.project_id where t.id = $1 for share of p', [taskId])).rows[0];
       if (!task) return refuse('unknown_task');

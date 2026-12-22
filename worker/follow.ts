@@ -5,6 +5,9 @@ import { belongsTo, protectedChanges } from '../core/pull.ts';
 import type { Database } from '../db/database.ts';
 import { applyEvent, expireAll, note, type Problem } from '../db/reservations.ts';
 import type { Github, RemotePull } from '../github/client.ts';
+import { finishAccepting } from './accept.ts';
+import { updateMembers } from './members.ts';
+import { cleanPicture } from './picture.ts';
 
 type Project = { id: number; repo_name: string; repo_id: number; required_checks: string[]; synced_at: Date | null };
 type Known = { reservation_id: number; head_sha: string; status: string };
@@ -39,6 +42,14 @@ async function followProject(db: Database, github: Github, project: Project, now
      where t.project_id = $1 and r.ended_at is null and r.status = 'checking' order by r.id`, [project.id]);
   for (const work of waiting) await judge(db, github, project, work, now);
 
+  await updateMembers(db, github, project);
+
+  // Accepted, but the site stopped before the end.
+  const { rows: accepted } = await db.query<{ reservation_id: number }>(
+    `select c.reservation_id from contributions c join reservations r on r.id = c.reservation_id join tasks t on t.id = r.task_id
+     where t.project_id = $1 and r.ended_at is null and c.approved_sha is not null and c.updated_at < $2`, [project.id, new Date(now.getTime() - 60_000)]);
+  for (const { reservation_id } of accepted) await finishAccepting(db, github, reservation_id, now);
+
   await db.query('update projects set synced_at = $2 where id = $1', [project.id, now]);
 }
 
@@ -49,7 +60,7 @@ async function followPull(db: Database, project: Project, pull: RemotePull, now:
        where c.pull_id = $1 and r.ended_at is null for update of r`, [pull.id])).rows[0];
     if (known) {
       if (!pull.open) {
-        await applyEvent(sql, known.reservation_id, 'cancelled', null, now);
+        await applyEvent(sql, known.reservation_id, pull.merged && known.status === 'review' ? 'accepted' : 'cancelled', null, now);
       } else if (pull.headSha !== known.head_sha) {
         await sql.query(
           `update contributions set head_sha = $2, problems = '[]', preview = null, preview_sha = null, approved_sha = null, message = null, updated_at = $3
@@ -98,12 +109,25 @@ async function judge(
   if (result.state === 'failed') problems.push(...result.names.map((name) => ({ kind: 'check', name }) as const));
   if (!problems.length && result.state === 'waiting') return;
 
+  const preview = problems.length ? null : await takePicture(github, project.repo_name, work.head_sha);
+
   await db.transaction(async (sql) => {
     // If the code changed while we were reading, the next round will judge the new version.
     const same = (await sql.query(
-      `update contributions c set problems = $3, updated_at = $4 from reservations r
+      `update contributions c set problems = $3, updated_at = $4, preview = $5, preview_sha = case when $5::bytea is null then null else c.head_sha end from reservations r
        where c.reservation_id = $1 and c.head_sha = $2 and r.id = c.reservation_id and r.ended_at is null and r.status = 'checking'
-       returning c.reservation_id`, [work.reservation_id, work.head_sha, JSON.stringify(problems.slice(0, 20)), now])).rows.length;
+       returning c.reservation_id`, [work.reservation_id, work.head_sha, JSON.stringify(problems.slice(0, 20)), now, preview])).rows.length;
     if (same) await applyEvent(sql, work.reservation_id, problems.length ? 'checks_failed' : 'checks_passed', null, now);
   });
+}
+
+/** The picture helps the review, but the work does not wait for it. */
+async function takePicture(github: Github, repo: string, sha: string): Promise<Buffer | null> {
+  try {
+    const picture = await github.picture(repo, sha);
+    return picture && await cleanPicture(picture);
+  } catch (error) {
+    console.error(`no picture for ${repo}:`, (error as Error).message);
+    return null;
+  }
 }

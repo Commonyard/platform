@@ -52,7 +52,9 @@ export const SAMPLE_PEOPLE = [
   { id: 2, login: 'exemple-karim', name: 'Karim' },
   { id: 3, login: 'exemple-tom', name: 'Tom' },
   { id: 4, login: 'exemple-sofia', name: 'Sofia' },
+  { id: 5, login: 'exemple-alex', name: 'Alex' },
 ];
+export const SAMPLE_OWNER = 5;
 
 export async function addSamples(db: Database, now = new Date()): Promise<void> {
   const HOUR = 60 * 60 * 1000;
@@ -60,7 +62,8 @@ export async function addSamples(db: Database, now = new Date()): Promise<void> 
     const people: number[] = [];
     for (const p of SAMPLE_PEOPLE) {
       people.push((await sql.query<{ id: number }>(
-        'insert into people (github_id, github_login, display_name) values ($1, $2, $3) returning id', [p.id, p.login, p.name])).rows[0]!.id);
+        'insert into people (github_id, github_login, display_name, role, invited_at) values ($1, $2, $3, $4, now()) returning id',
+        [p.id, p.login, p.name, p.id === SAMPLE_OWNER ? 'owner' : 'contributor'])).rows[0]!.id);
     }
     let turn = 0;
     for (const [index, project] of projects.entries()) {
@@ -76,10 +79,15 @@ export async function addSamples(db: Database, now = new Date()): Promise<void> 
         if (i >= project.accepted + project.active) continue;
         const done = i < project.accepted;
         const start = new Date(now.getTime() - (project.accepted - i) * 9 * HOUR - (done ? 5 : 0) * HOUR);
-        await sql.query(
+        const { id } = (await sql.query<{ id: number }>(
           `insert into reservations (task_id, person_id, code, status, created_at, ended_at, end_reason)
-           values ($1, $2, $3, 'review', $4, $5, $6)`,
-          [taskId, people[turn++ % people.length], newCode(), done ? start : now, done ? new Date(start.getTime() + 3 * HOUR) : null, done ? 'accepted' : null]);
+           values ($1, $2, $3, 'review', $4, $5, $6) returning id`,
+          [taskId, people[turn++ % (people.length - 1)], newCode(), done ? start : now, done ? new Date(start.getTime() + 3 * HOUR) : null, done ? 'accepted' : null])).rows[0]!;
+        if (!done) {
+          await sql.query(
+            `insert into contributions (reservation_id, pull_id, pull_number, head_sha, preview, preview_sha, updated_at) values ($1::bigint, $1::bigint, $1::bigint, $2, $3, $2, $4)`,
+            [id, `exemple-${id}-1`, cover, now]);
+        }
       }
     }
   });

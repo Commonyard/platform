@@ -3,7 +3,7 @@ import { generateKeyPairSync, createVerify } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
-import { githubReader } from '../github/app.ts';
+import { githubApp } from '../github/app.ts';
 import type { Github } from '../github/client.ts';
 
 const { publicKey, privateKey } = generateKeyPairSync('rsa', {
@@ -16,7 +16,7 @@ let asked: unknown;
 
 const pull = (n: number) => ({
   id: 9000 + n, number: n, state: n % 2 ? 'open' : 'closed', body: null, created_at: '2027-01-01T10:00:00Z',
-  updated_at: new Date(Date.UTC(2027, 0, 2) - n * 60_000).toISOString(), user: n === 3 ? null : { id: 42 },
+  updated_at: new Date(Date.UTC(2027, 0, 2) - n * 60_000).toISOString(), merged_at: n === 1 ? '2027-01-01T11:00:00Z' : null, user: n === 3 ? null : { id: 42 },
   head: { sha: `sha${n}` }, base: { ref: 'main', repo: { id: 7 } },
 });
 
@@ -48,14 +48,14 @@ before(async () => {
     answer(404, {});
   }).listen(0, '127.0.0.1');
   await new Promise((ready) => server.once('listening', ready));
-  github = githubReader({ appId: '1', privateKey, organization: 'Commonyard', api: `http://127.0.0.1:${(server.address() as AddressInfo).port}` });
+  github = githubApp({ appId: '1', privateKey, organization: 'Commonyard', api: `http://127.0.0.1:${(server.address() as AddressInfo).port}` });
 });
 after(() => { server.close(); });
 
 test('reads every page, and stops at what it already knows', async () => {
   const all = await github.pullsSince('Commonyard/essai', null);
   assert.equal(all.length, 250);
-  assert.deepEqual(all[0], { id: 9001, number: 1, headSha: 'sha1', open: true, createdAt: new Date('2027-01-01T10:00:00Z'), repoId: 7, base: 'main', authorId: 42, description: null });
+  assert.deepEqual(all[0], { id: 9001, number: 1, headSha: 'sha1', open: true, merged: true, createdAt: new Date('2027-01-01T10:00:00Z'), repoId: 7, base: 'main', authorId: 42, description: null });
   assert.equal(all[2]?.authorId, 0); // deleted GitHub account
   assert.equal((await github.pullsSince('Commonyard/essai', new Date(Date.UTC(2027, 0, 2) - 5 * 60_000))).length, 5);
 });
@@ -65,6 +65,6 @@ test('reads files and checks, with one access that only allows reading', async (
   assert.equal(await github.changedFiles('Commonyard/essai', 2), null);
   assert.deepEqual(await github.checkRuns('Commonyard/essai', 'sha1'), [{ id: 1, name: 'check', appId: 15368, status: 'completed', conclusion: 'success' }]);
   assert.equal(tokens, 1);
-  assert.deepEqual(asked, { permissions: { pull_requests: 'read', checks: 'read' } });
+  assert.deepEqual(asked, { permissions: { pull_requests: 'read', checks: 'read', actions: 'read', contents: 'read' } });
   await assert.rejects(github.checkRuns('Commonyard/essai', 'inconnu'), /404/);
 });

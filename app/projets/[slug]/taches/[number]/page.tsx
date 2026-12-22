@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { findProject, findTask } from '../../../../../db/reading.ts';
+import { taskPicture } from '../../../../../db/review.ts';
 import { demo, database, visitor } from '../../../../server.ts';
 import { t } from '../../../../texts/fr.ts';
 import { takeTask } from '../../../../mes-taches/actions.ts';
@@ -30,6 +31,7 @@ export default async function TaskPage({ params, searchParams }: Props) {
   const { project, task } = found;
   const name = task.holder?.name ?? '';
   const isMine = task.holder !== null && task.holder.id === (await visitor())?.id && task.state !== 'accepted';
+  const hasPicture = task.state === 'accepted' && await taskPicture(await database(), project.slug, task.number) !== null;
   const { refus } = await searchParams;
   const refusal = typeof refus === 'string' && Object.hasOwn(t.task.refused, refus) ? t.task.refused[refus as keyof typeof t.task.refused] : null;
   return (
@@ -39,6 +41,7 @@ export default async function TaskPage({ params, searchParams }: Props) {
         <h1 className="page">{task.title}</h1>
         <h2 className="less above">{t.task.todo}</h2>
         <p className="brief">{task.brief}</p>
+        {hasPicture && <img className="cover result-picture" src={`/projets/${project.slug}/taches/${task.number}/image`} alt={t.task.picture(task.title)} />}
       </div>
       <div className="panel">
         <span className={`tag ${task.state === 'free' ? '' : task.state === 'accepted' ? 'done' : 'active'}`}>{t.task.states[task.state]}</span>

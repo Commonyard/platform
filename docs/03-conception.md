@@ -14,7 +14,8 @@ La base de données est décrite dans [`db/migrations/`](../db/migrations/). Ce 
 | `/compte` | Contributeur | Changer de nom, supprimer son compte. |
 | `/gestion` | Responsable | Contributions à relire, projets, personnes. |
 | `/gestion/projets/nouveau` | Responsable | Formulaire de création, puis avancement étape par étape. |
-| `/gestion/contributions/:id` | Responsable | Image, fichiers modifiés, contrôles, et les trois décisions. |
+| `/gestion/contributions/:id` | Responsable | Image, consigne, lien vers le code, et les trois décisions. |
+| `/gestion/personnes` | Responsable | Inviter, bloquer, débloquer. |
 
 Le site commence en français. Tous les textes sont rangés dans `app/texts/`, pour pouvoir le traduire.
 
@@ -69,7 +70,7 @@ Pour chaque pull request :
 1. **Relier.** Chercher la ligne `Commonyard:`. Vérifier le code, l'auteur, le dépôt et la branche visée. Sinon, l'ignorer.
 2. **Regarder les fichiers modifiés.** Le site lit lui-même la liste chez GitHub. Un changement dans `.github/`, `checks/` ou `CLAUDE.md` met la contribution en correction, même si les contrôles sont verts.
 3. **Lire les contrôles** de la dernière version du code, produits par GitHub Actions et rien d'autre.
-4. **Prendre l'image**, si le projet en produit une (étape 5). Elle est décodée, réduite et réenregistrée par le site. Une image trop lourde ou illisible est ignorée.
+4. **Prendre l'image**, si le projet en produit une (étape 5). Elle est décodée, réduite et réenregistrée par le site. Une image trop lourde ou illisible est ignorée. Elle s'appelle `picture.png`, dans un fichier nommé `picture` déposé par les contrôles. Seul le responsable la voit avant d'accepter ; ensuite, elle est publique.
 
 Une pull request créée avant la fin du délai compte, même si le site la voit après, tant que personne d'autre n'a repris la tâche. Si GitHub ne répond pas pour un projet, aucune réservation de ce projet n'expire en attendant.
 
@@ -103,6 +104,14 @@ Les deux règles ont été essayées sur le vrai GitHub le 22 décembre 2026 :
 
 - **`only-commonyard`** : seule l'application peut modifier `main`, et seulement par une pull request.
 - **`checks-without-exception`** : pull request et contrôles obligatoires, sans exception, même pour l'application et le propriétaire.
+
+Les fichiers de départ sont dans `project-template/`. Seuls les documents sont remplis avec ce qui est écrit dans le formulaire, jamais les programmes.
+
+## Accès au dépôt
+
+- Le responsable invite une personne sur le site. Elle peut alors prendre une tâche.
+- Quand elle prend sa première tâche dans un projet, le site lui donne accès au dépôt. GitHub lui envoie une invitation, et « Mes tâches » lui demande de l'accepter.
+- Quand elle est bloquée ou supprime son compte, l'accès est retiré. Si GitHub ne répond pas, le site réessaie toutes les 30 secondes.
 
 ## Connexion
 
@@ -156,7 +165,7 @@ project-template/  fichiers de départ d'un projet
 
 ## Où on en est
 
-Les étapes 1 à 4 sont faites. Sur l'ordinateur d'un développeur, des boutons font comme si Claude et les tests avaient répondu, pour essayer tout le parcours.
+Les six étapes sont écrites et testées contre un GitHub simulé. Il reste à les essayer sur le vrai, avec l'application définitive. Sur l'ordinateur d'un développeur, des boutons font comme si Claude et les tests avaient répondu, pour essayer tout le parcours.
 
 ## Ordre de construction
 

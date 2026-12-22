@@ -1,0 +1,33 @@
+name: Check
+
+on: pull_request
+
+# Le travail vient d'autres personnes : lecture seule, et aucune clé.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: proposed
+          persist-credentials: false
+      # Les règles viennent de main, pas du travail proposé.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node trusted/checks/run.mjs proposed picture.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picture
+          path: picture.png
+          if-no-files-found: ignore
+          retention-days: 14

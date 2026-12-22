@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Person } from '../core/rights.ts';
 import type { Database, Sql } from './database.ts';
+import { leaveAll } from './manage.ts';
 import { applyEvent, note } from './reservations.ts';
 
 export type Account = Person & { displayName: string; githubLogin: string };
@@ -65,6 +66,7 @@ export async function deleteAccount(db: Database, personId: number, now = new Da
        on conflict do nothing`, [personId]);
     const { rows } = await sql.query<{ id: number }>('select id from reservations where person_id = $1 and ended_at is null order by id', [personId]);
     for (const { id } of rows) await applyEvent(sql, id, 'cancelled', personId, now);
+    await leaveAll(sql, personId);
     await sql.query('delete from sessions where person_id = $1', [personId]);
     await sql.query(
       `update people set github_id = null, github_login = null, display_name = 'Compte supprimé', role = 'contributor', deleted_at = $2

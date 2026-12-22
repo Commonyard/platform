@@ -76,6 +76,7 @@ export type MyWork = {
   pullNumber: number | null;
   problems: Problem[];
   message: string | null;
+  access: 'pending' | 'joined' | null;
 };
 export type MyPast = { id: number; at: Date; reason: EndReason; message: string | null; number: number; title: string; slug: string; project: string };
 
@@ -83,7 +84,8 @@ export type MyPast = { id: number; at: Date; reason: EndReason; message: string 
 export async function myWork(sql: Sql, personId: number): Promise<MyWork[]> {
   const { rows } = await sql.query<Omit<MyWork, 'task' | 'project'> & Record<'title' | 'brief' | 'slug' | 'name' | 'repository', string> & { number: number }>(
     `select r.id, r.status as state, r.code, r.expires_at as "expiresAt", t.number, t.title, t.brief, p.slug, p.name, p.repo_name as repository,
-            c.pull_number as "pullNumber", coalesce(c.problems, '[]') as problems, c.message
+            c.pull_number as "pullNumber", coalesce(c.problems, '[]') as problems, c.message,
+            (select m.state from project_members m where m.project_id = p.id and m.person_id = r.person_id and m.state <> 'leaving') as access
      from reservations r join tasks t on t.id = r.task_id join projects p on p.id = t.project_id
      left join contributions c on c.reservation_id = r.id
      where r.person_id = $1 and r.ended_at is null order by r.expires_at nulls last, r.id`, [personId]);
