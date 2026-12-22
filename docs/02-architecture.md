@@ -9,8 +9,8 @@ flowchart LR
   P -->|clique, puis Envoyer| C[Claude Code dans son navigateur]
   C -->|pull request| G[Dépôt du projet]
   G -->|lance| K[Contrôles automatiques]
-  G -->|prévient| S
-  K -->|résultat| S
+  S -->|regarde toutes les 30 secondes| G
+  S -->|lit le résultat| K
   R[Responsable] -->|accepte ou refuse| S
   S -->|crée le dépôt, fusionne| G
 ```
@@ -24,7 +24,7 @@ Le site ne fait jamais tourner le code des contributeurs et ne parle jamais à C
 | Site | Pages, réservations, décisions | TypeScript, Next.js |
 | Base de données | Tâches, réservations, historique | PostgreSQL |
 | Lien avec GitHub | Connexion, création des dépôts, suivi des pull requests, fusion | Une application GitHub « Commonyard » |
-| Travail en arrière-plan | Réservations expirées, événements manqués | Une tâche lancée chaque minute |
+| Travail en arrière-plan | Suivi des pull requests, réservations expirées | Une tâche lancée toutes les 30 secondes |
 | Modèle de projet | Fichiers de départ de chaque dépôt | Le dossier `project-template/` de ce dépôt |
 | Contrôles | Tests et image du résultat | GitHub Actions, dans le dépôt du projet |
 
@@ -49,16 +49,16 @@ stateDiagram-v2
   Acceptée --> [*]
 ```
 
-La base de données garantit qu'une tâche n'a qu'une réservation active, et une personne aussi. Ce n'est pas seulement le code du site qui le vérifie.
+La base de données garantit qu'une tâche n'a qu'une réservation active, et qu'une personne ne garde pas deux tâches sans avoir rien renvoyé. Ce n'est pas seulement le code du site qui le vérifie.
 
 ## Les données
 
 - **Personne** : identifiant GitHub, nom choisi, rôle, bloquée ou non. Pas d'e-mail.
 - **Projet** : nom, but, règles, dépôt, état, étape de création atteinte.
-- **Tâche** : projet, titre, consigne, état.
-- **Réservation** : tâche, personne, code, début, fin.
-- **Contribution** : réservation, pull request, dernière version du code vue, résultat des contrôles, image, décision et raison.
-- **Journal** : qui a fait quoi et quand. On y ajoute, on n'y modifie rien, sauf le nom d'une personne qui supprime son compte.
+- **Tâche** : projet, titre, consigne. Son état se déduit de sa réservation.
+- **Réservation** : tâche, personne, code, état, début, fin.
+- **Contribution** : réservation, pull request, dernière version du code vue, résultat des contrôles, image, version acceptée, message.
+- **Journal** : qui a fait quoi et quand. On y ajoute, on n'y modifie rien. Il ne contient aucun nom, donc rien à effacer quand un compte est supprimé.
 
 ## Relier une pull request à une tâche
 
@@ -91,7 +91,6 @@ Une personne invitée peut être imprudente, et un compte peut être volé. On p
 | Voler une clé pendant les contrôles | Aucune clé dans les dépôts de projets. Une personne qui peut écrire dans un dépôt peut lire ses secrets, donc il ne doit y en avoir aucun. |
 | Une personne invitée lance ses propres automatismes | Possible, car elle peut écrire dans le dépôt. Elle n'atteint ni `main` ni la clé de l'application. C'est pourquoi la voie A reste réservée aux personnes invitées. |
 | Changer le code après la relecture | La fusion porte sur la version exacte qui a été relue. |
-| Faux messages prétendant venir de GitHub | Signature vérifiée, et chaque message n'est traité qu'une fois. |
 | Consigne piégée qui trompe le Claude de quelqu'un | Seul le responsable écrit les consignes. Elles sont affichées en entier avant le lancement. |
 | Texte piégé dans un nom ou un titre | Affiché comme du texte, jamais comme du code. |
 | Image ou démonstration dangereuse | Le site n'affiche que des images qu'il a réenregistrées lui-même. Il n'héberge pas le code des projets. |
@@ -102,7 +101,7 @@ Une personne invitée peut être imprudente, et un compte peut être volé. On p
 - créer et régler des dépôts, inviter des personnes ;
 - lire et écrire le contenu, y compris les fichiers d'automatisation du modèle ;
 - lire et écrire les pull requests ;
-- lire les résultats des contrôles.
+- lire les résultats des contrôles et l'image qu'ils produisent.
 
 Créer des dépôts demande un droit puissant. Il ne sert qu'à la création, aux réglages et aux invitations, dans une partie du code séparée du reste.
 
@@ -117,7 +116,7 @@ Créer des dépôts demande un droit puissant. Il ne sert qu'à la création, au
 | I05 | 20 réservations simultanées de la même tâche : une seule réussit | B10, B12 |
 | I06 | Fin de réservation, y compris pendant qu'une pull request arrive | B11 |
 | I07 | La consigne affichée et celle du lien sont identiques | B13, B14 |
-| I08 | Messages GitHub en double, dans le désordre, falsifiés ou perdus | B16, B17, B27 |
+| I08 | Suivi de GitHub : pull request déjà vue, modifiée entre deux passages, GitHub en panne puis rétabli | B16, B17, B27 |
 | I09 | Contributions malhonnêtes : contrôles modifiés, lien vers un fichier du système, travail d'un autre modifié | B18, B19 |
 | I10 | Image produite, réenregistrée et affichée | B20 |
 | I11 | Fusion refusée si un contrôle échoue ou si le code a changé | B21, B22 |
@@ -129,7 +128,7 @@ B08 et B26 se vérifient avec de vraies personnes et de vrais appareils, pas à 
 ## À vérifier avant la conception détaillée
 
 1. Une personne invitée, qui n'est pas propriétaire, peut renvoyer son travail avec le lien.
-2. L'application peut protéger `main` toute seule, et rester la seule à pouvoir y fusionner.
+2. ~~L'application peut protéger `main` toute seule, et rester la seule à pouvoir y fusionner.~~ **Vérifié le 22 décembre 2026 sur le vrai GitHub** : même le propriétaire de l'organisation est refusé.
 3. La pull request ouverte par Claude porte bien le compte GitHub de la personne. C'était le cas au premier essai.
 
 ## Décisions ouvertes
@@ -137,5 +136,5 @@ B08 et B26 se vérifient avec de vraies personnes et de vrais appareils, pas à 
 | Question | Proposition |
 | --- | --- |
 | Où héberger le site et la base ? | À choisir avant le code. Critères : Europe, sauvegardes, coût proche de zéro au début. |
-| Combien de temps dure une réservation ? | 4 heures, à ajuster avec les 10 premières personnes. |
+| Combien de temps dure une réservation ? | 4 heures, puis 48 heures pour corriger. À ajuster avec les 10 premières personnes. |
 | Qui paie si le projet grandit ? | Rien à décider tant que le site ne fait pas tourner d'IA : chacun utilise son propre Claude. |
