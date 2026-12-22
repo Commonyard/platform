@@ -38,14 +38,11 @@ Pour vérifier : dans « Advanced », les derniers messages envoyés doivent avo
 
 ## Publier quand on le décide
 
-Chez Netlify, chaque mise en ligne prend des crédits. Les aperçus n'en prennent pas. On ne publie donc pas à chaque fusion :
+Chez Netlify, chaque mise en ligne prend des crédits. Les aperçus des pull requests n'en prennent pas. On ne publie donc pas à chaque fusion.
 
-- `main` contient le travail accepté. Netlify en fait un aperçu gratuit.
-- `live` contient ce que les visiteurs voient.
+Le site est mis en ligne quand le fichier `published.txt` change dans `main`, et seulement dans ce cas. Pour publier, changer le numéro dans une pull request, puis la fusionner. Tout ce qui a été fusionné avant part en même temps.
 
-Dans Netlify, « Build & deploy », « Branches » : branche de production `live`, et `main` dans les branches à déployer.
-
-Pour publier : `git push origin main:live`, ou une pull request de `main` vers `live`.
+La règle est écrite dans `netlify.toml`. Il n'y a rien à régler dans Netlify.
 
 ## Ailleurs que chez Netlify
 

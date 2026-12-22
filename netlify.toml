@@ -4,5 +4,9 @@
   # Nothing to do when only documents or tests changed. Each build uses credits.
   ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':!docs' ':!tests' ':!test-street' ':!*.md' ':!.github'"
 
+# Only going online costs credits. It happens when published.txt changes, not at every merge.
+[context.production]
+  ignore = "git diff --quiet $COMMIT_REF^ $COMMIT_REF -- published.txt"
+
 [build.environment]
   NODE_VERSION = "22"
