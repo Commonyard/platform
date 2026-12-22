@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { safeReturn } from '../../github/sign-in.ts';
 import { SAMPLE_PEOPLE } from '../../db/samples.ts';
-import { githubApp, isDemo, visitor } from '../server.ts';
+import { demo, githubApp, visitor } from '../server.ts';
 import { t } from '../texts/fr.ts';
 import { enterAsSample } from './actions.ts';
 
@@ -21,8 +21,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       {githubApp()
         // A plain link on purpose: Next.js would visit a <Link> in advance.
         ? <div className="actions"><a className="button strong large" href={`/connexion/github?retour=${encodeURIComponent(back)}`}>{t.signIn.button}</a></div>
-        : !isDemo && <p className="message">{t.signIn.missing}</p>}
-      {isDemo && (
+        : demo !== 'local' && <p className="message">{demo ? t.signIn.closed : t.signIn.missing}</p>}
+      {demo === 'local' && (
         <form action={enterAsSample} className="panel above">
           <p>{t.signIn.demo}</p>
           <input type="hidden" name="retour" value={back} />

@@ -4,6 +4,10 @@ export default {
   poweredByHeader: false,
   devIndicators: false,
   serverExternalPackages: ['pg', '@electric-sql/pglite'],
+  // Files read while the site runs, that Next.js cannot find by itself.
+  outputFileTracingIncludes: {
+    '/**': ['./db/migrations/*.sql', './db/samples/*.webp', './node_modules/@electric-sql/pglite/dist/*'],
+  },
   headers: async () => [{
     source: '/:path*',
     headers: [

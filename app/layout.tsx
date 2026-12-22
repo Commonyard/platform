@@ -3,7 +3,7 @@ import localFont from 'next/font/local';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Logo } from './parts/pieces.tsx';
-import { isDemo, visitor } from './server.ts';
+import { demo, visitor } from './server.ts';
 import { t } from './texts/fr.ts';
 import './style.css';
 
@@ -27,14 +27,14 @@ export default async function Layout({ children }: { children: ReactNode }) {
             <Link href="/#comment">{t.nav.how}</Link>
             {person
               ? <Link className="me" href="/compte">{person.displayName}</Link>
-              : <Link className="me" href="/connexion">{t.nav.signIn}</Link>}
+              : demo !== 'public' && <Link className="me" href="/connexion">{t.nav.signIn}</Link>}
           </nav>
         </header>
         <main id="contenu" tabIndex={-1}>{children}</main>
         <footer className="foot">
           <div className="wide">
             <p>{t.footer.licence} <a href="https://github.com/Commonyard/platform">{t.footer.source}</a></p>
-            {isDemo && <p>{t.footer.demo}</p>}
+            {demo && <p>{t.footer.demo}</p>}
           </div>
         </footer>
       </body>

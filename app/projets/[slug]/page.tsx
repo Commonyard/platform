@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { findProject, latestAccepted, listTasks } from '../../../db/reading.ts';
-import { Cover, Dots, When } from '../../parts/pieces.tsx';
+import { Cover, Dots, Legend, When } from '../../parts/pieces.tsx';
 import { database } from '../../server.ts';
 import { t } from '../../texts/fr.ts';
 
@@ -39,6 +39,7 @@ export default async function ProjectPage({ params }: Props) {
           ))}
         </dl>
         <Dots progress={project} className="row" />
+        <Legend />
       </section>
       <section className="wide space two top-aligned" id="taches">
         <div>

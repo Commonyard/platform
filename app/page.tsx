@@ -1,49 +1,53 @@
 import Link from 'next/link';
 import { listProjects, type ProjectSummary } from '../db/reading.ts';
-import { Bar, Cover, Dots } from './parts/pieces.tsx';
+import { House, type HouseLook } from './parts/house.tsx';
+import { Bar, Cover, Dots, Legend } from './parts/pieces.tsx';
 import { database } from './server.ts';
 import { t } from './texts/fr.ts';
 
-const HELPER_COLORS = ['#ffcf4d', '#ff9d82', '#a9dcc3'];
+const HOUSES: HouseLook[] = [
+  { floors: 4, wall: '#f3e6cd', roof: '#5b6670', shutters: '#7f97a3', shop: '#b5452f' },
+  { floors: 5, wall: '#ffcf4d', roof: '#7a3b2e', shutters: '#fff3d0' },
+  { floors: 4, wall: '#ff9d82', roof: '#5b6670', shutters: '#ffe1d6', built: 2 },
+  { floors: 3, wall: '#a9dcc3', roof: '#7a3b2e', shutters: '#e5f6ee', shop: '#2d4a3e' },
+  { floors: 4, empty: true },
+];
 
-function Stage() {
-  const { stageApp: app, helpers } = t.home;
+function Street() {
   return (
     <figure>
-      <div className="stage" role="img" aria-label={t.home.stage}>
-        <div className="screen">
-          <p>{app.text}</p>
-          <div className="keys">
-            {['ABCDE', 'FGHIJ', 'KLMNO', 'PQRST', 'UVWXY', 'Z ? !'].map((k, i) => <span key={k} className={i === 4 ? 'lit' : undefined}>{k}</span>)}
-          </div>
-          <div className="coming"><span>{app.suggest}</span><span>{app.speak}</span></div>
-        </div>
-        {helpers.map(({ who, does }, i) => (
-          <div key={who} className={`helper h${i}`}>
-            <svg viewBox="0 0 22 24"><path d="M2 2L20 11 12 13.5 8 22Z" fill={HELPER_COLORS[i]} stroke="#fff" strokeWidth="2" strokeLinejoin="round" /></svg>
-            <span style={{ background: HELPER_COLORS[i] }}><b>{who}</b>{does}</span>
-          </div>
+      <ol className="street" role="img" aria-label={t.home.picture}>
+        {t.home.street.map(({ name, state }, i) => (
+          <li key={name} className={`lot${i}`}><span className="label"><b>{name}</b>{state}</span><House {...HOUSES[i]!} /></li>
         ))}
-      </div>
-      <figcaption>{t.home.stageCaption}</figcaption>
+      </ol>
+      <figcaption>{t.home.pictureCaption}</figcaption>
     </figure>
   );
 }
 
-function Steps({ first }: { first?: ProjectSummary }) {
+function Steps() {
+  const { tasks, message, added, by } = t.home.example;
   const pictures = [
-    <div key="a" className="picture full">{first && <Cover project={first} />}</div>,
-    <div key="b" className="picture"><div className="ticket"><span className="tag active">{t.task.states.reserved}</span><b>{t.home.reserved.task}</b><span className="soft">{t.home.reserved.left}</span></div></div>,
-    <div key="c" className="picture"><pre className="code">{'function '}<i>lire</i>{'(phrase) {\n  const voix = '}<i>choisirVoix</i>{'()\n  voix.vitesse = 0.9\n  voix.'}<i>dire</i>{'(phrase)'}<em /></pre></div>,
+    <div key="a" className="picture">
+      <ul className="ticket list">
+        {tasks.map((task, i) => <li key={task}><b>{task}</b><span className={`tag ${i === 2 ? '' : 'active'}`}>{i === 2 ? t.task.states.free : t.task.states.reserved}</span></li>)}
+      </ul>
+    </div>,
+    <div key="b" className="picture">
+      <div className="ticket write">{message}<svg viewBox="0 0 40 40" width="40" height="40"><rect width="40" height="40" rx="12" fill="#2448e0" /><path d="M20 29V12M12.500 19L20 11.500 27.500 19" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
+    </div>,
+    <div key="c" className="picture result"><House floors={3} wall="#c6b8ff" roof="#5b6670" shutters="#efeaff" shop="#2448e0" /><div><span className="tag done">{added}</span><b>{by}</b></div></div>,
   ];
   return (
     <section className="wide space" id="comment">
       <h2 className="middle">{t.home.stepsTitle}</h2>
       <ol className="three">
         {t.home.steps.map((step, i) => (
-          <li key={step.title}><div aria-hidden="true">{pictures[i]}</div><h3>{step.title}</h3><p className="soft">{step.text}</p></li>
+          <li key={step.title}><div aria-hidden="true">{pictures[i]}</div><h3>{i + 1}. {step.title}</h3><p className="soft">{step.text}</p></li>
         ))}
       </ol>
+      <p className="needs">{t.home.needs}</p>
     </section>
   );
 }
@@ -79,9 +83,9 @@ export default async function Home() {
           <a className="button strong large" href="#projets">{t.home.choose}</a>
           <a className="button large" href="#comment">{t.nav.how}</a>
         </div>
-        <Stage />
+        <Street />
       </section>
-      <Steps first={others[0] ?? first} />
+      <Steps />
       <section className="wide" id="projets">
         <h2>{t.home.projects}</h2>
         {first ? <Featured project={first} /> : <p className="lead">{t.home.noProject}</p>}
@@ -102,8 +106,8 @@ export default async function Home() {
       {all.total > 0 && (
         <section className="wide space middle">
           <Dots progress={all} className="wall" />
-          <h2>{t.home.done(all.accepted)}</h2>
-          <p className="lead">{t.home.left(all.free)}</p>
+          <h2>{t.home.done(all.accepted, all.free)}</h2>
+          <Legend />
           <div className="actions"><a className="button strong large" href="#projets">{t.home.choose}</a></div>
         </section>
       )}
