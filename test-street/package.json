@@ -1,0 +1,14 @@
+{
+  "name": "commonyard-test-street",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "check": "node check.mjs",
+    "test": "node --test",
+    "start": "node serve.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}

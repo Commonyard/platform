@@ -1,0 +1,11 @@
+{
+  "lot": 1,
+  "author": "Commonyard",
+  "floors": 5,
+  "wall": "#e8dcc4",
+  "shutters": "#8fa3ad",
+  "door": "#2d4a3e",
+  "roof": "mansard",
+  "balconies": true,
+  "shop": { "name": "Boulangerie", "color": "#7a2e2e" }
+}

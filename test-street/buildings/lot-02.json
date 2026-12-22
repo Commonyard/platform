@@ -1,0 +1,11 @@
+{
+  "lot": 2,
+  "author": "Commonyard",
+  "floors": 4,
+  "wall": "#efe6d5",
+  "shutters": "#5d7f6b",
+  "door": "#7a3b2e",
+  "roof": "gable",
+  "balconies": false,
+  "shop": null
+}
