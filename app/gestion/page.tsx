@@ -16,7 +16,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
           <li key={w.id}>
             <Link className="card" href={`/gestion/contributions/${w.id}`}>
               {w.hasPicture ? <img className="cover" src={`/gestion/contributions/${w.id}/image`} alt="" /> : <div className="blank">{t.manage.noPicture}</div>}
-              <h3>{w.title}</h3><p className="soft">{w.project}</p><p className="small soft">{t.manage.from(w.person)}, <When at={w.since} /></p>
+              <div><h3>{w.title}</h3><p className="soft">{w.project}</p><p className="small soft">{t.manage.from(w.person)}, <When at={w.since} /></p></div>
             </Link>
           </li>
         ))}

@@ -2,19 +2,18 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import type { Brick } from '../../db/reading.ts';
+import type { TaskRow } from '../../db/reading.ts';
 import { t } from '../texts/fr.ts';
 
 type Kind = 'free' | 'active' | 'accepted';
-const kindOf = (b: Brick): Kind => (b.state === 'free' || b.state === 'accepted' ? b.state : 'active');
+const kindOf = (b: TaskRow): Kind => (b.state === 'free' || b.state === 'accepted' ? b.state : 'active');
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-export function TaskList({ tasks }: { tasks: Brick[] }) {
+export function TaskList({ slug, tasks }: { slug: string; tasks: TaskRow[] }) {
   const count = (kind: Kind) => tasks.filter((b) => kindOf(b) === kind).length;
   const [kind, setKind] = useState<Kind>(count('free') ? 'free' : count('active') ? 'active' : 'accepted');
   const [words, setWords] = useState('');
-  const shown = tasks.filter((b) => kindOf(b) === kind && plain(`${b.number} ${b.title} ${b.person?.name ?? ''}`).includes(plain(words.trim())))
-    .sort((a, b) => a.number - b.number);
+  const shown = tasks.filter((b) => kindOf(b) === kind && plain(`${b.number} ${b.title} ${b.person?.name ?? ''}`).includes(plain(words.trim())));
   return (
     <>
       <div className="tools">
@@ -29,7 +28,7 @@ export function TaskList({ tasks }: { tasks: Brick[] }) {
       <ul className="rows">
         {shown.map((b) => (
           <li key={b.id}>
-            <Link href={`/projets/${b.slug}/taches/${b.number}`}>
+            <Link href={`/projets/${slug}/taches/${b.number}`}>
               <span className="soft">{b.number}</span><b>{b.title}</b>
               {b.person && <span className="soft">{b.person.name}</span>}
               {kind === 'active' && <span className="tag active">{t.task.states[b.state]}</span>}
