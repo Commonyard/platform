@@ -67,9 +67,9 @@ export async function addSamples(db: Database, now = new Date()): Promise<void> 
       const image = ['paris', 'courrier', 'planning'][index]!;
       const cover = await readFile(`${process.cwd()}/db/samples/${image}.webp`);
       const projectId = (await sql.query<{ id: number }>(
-        `insert into projects (slug, name, purpose, repo_id, setup_step, state, cover)
-         values ($1, $2, $3, $4, 'verified', 'open', $5) returning id`,
-        [project.slug, project.name, project.purpose, index + 1, cover])).rows[0]!.id;
+        `insert into projects (slug, name, purpose, repo_id, repo_name, setup_step, state, cover)
+         values ($1, $2, $3, $4, $6, 'verified', 'open', $5) returning id`,
+        [project.slug, project.name, project.purpose, index + 1, cover, `exemple/${project.slug}`])).rows[0]!.id;
       for (const [i, [title, brief]] of project.tasks.entries()) {
         const taskId = (await sql.query<{ id: number }>(
           'insert into tasks (project_id, number, title, brief) values ($1, $2, $3, $4) returning id', [projectId, i + 1, title, brief])).rows[0]!.id;

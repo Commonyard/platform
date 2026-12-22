@@ -43,11 +43,11 @@ export const person = (db: Sql, name = 'Nadia') =>
 export async function project(db: Sql, taskCount = 5) {
   const n = ++counter;
   const projectId = await id(db,
-    `insert into projects (slug, name, purpose, repo_id, setup_step, state)
-     values ($1, 'Projet', 'Essai', $2, 'verified', 'open') returning id`, [`projet-${n}`, n]);
+    `insert into projects (slug, name, purpose, repo_id, repo_name, setup_step, state)
+     values ($1, 'Projet', 'Essai', $2, $3, 'verified', 'open') returning id`, [`projet-${n}`, n, `Commonyard/projet-${n}`]);
   const tasks: number[] = [];
   for (let i = 1; i <= taskCount; i++) {
     tasks.push(await id(db, `insert into tasks (project_id, number, title, brief) values ($1, $2, 'Titre', 'Consigne') returning id`, [projectId, i]));
   }
-  return { id: projectId, tasks };
+  return { id: projectId, tasks, repo: `Commonyard/projet-${n}`, repoId: n };
 }

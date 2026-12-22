@@ -101,3 +101,17 @@ summary { font-weight: 600; cursor: pointer; } details p { margin-block: 14px 18
 }
 @media (max-width: 560px) { .top nav { width: 100%; justify-content: space-between; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+/* Mes tâches */
+.panel form { margin-top: 24px; } .above-small { margin-top: 20px; }
+.work { margin-top: 40px; padding: clamp(22px, 4vw, 44px); border: 1px solid var(--line); border-radius: 28px; }
+.work > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px 24px; } .work h2 { margin-top: 10px; } .clock { font-size: 20px; } .clock b { font-variant-numeric: tabular-nums; }
+.todo { display: grid; gap: 32px; margin-top: 32px; counter-reset: step; } .todo > li { position: relative; padding-left: 52px; counter-increment: step; }
+.todo > li::before { content: counter(step); position: absolute; left: 0; top: -3px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--fill); font-weight: 600; } .todo p { margin-top: 6px; }
+.told { margin-top: 14px; padding: 18px 20px; border-radius: 18px; background: var(--fill); font: inherit; font-size: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.todo .button, .fixing .button { margin-top: 16px; } .fixing { margin-top: 24px; } .fixing ul { display: grid; gap: 6px; margin-block: 12px 20px; padding-left: 20px; list-style: disc; }
+.work > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); } .work footer form { margin: 0 0 0 auto; }
+.pretend { margin-top: 28px; padding: 20px 24px; border: 2px dashed var(--off); border-radius: 20px; } .pretend .actions { margin-top: 14px; }
+.after { margin-top: 64px; }
+@media (max-width: 820px) { .todo > li { padding-left: 0; } .todo > li::before { position: static; margin-bottom: 10px; } .work { margin-inline: -8px; } }
+@media (max-width: 560px) { .top nav .roomy { display: none; } }
