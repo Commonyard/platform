@@ -8,7 +8,9 @@ The first real project will be a 3D Paris that anyone can visit, where each pers
 
 ## Where we are
 
-This has only just started. There is no platform yet. We are testing the one thing everything else depends on: can someone who has never seen this repository click a link, let their Claude do a small task, and have the result come back here?
+This has only just started. The [plan](docs/README.md) is written (in French for now), and we are building the rules and the database. There is no site yet.
+
+In parallel, we are testing the one thing everything else depends on: can someone who has never seen this repository click a link, let their Claude do a small task, and have the result come back here?
 
 That test is in [`test-street`](test-street/README.md). You can try it.
 

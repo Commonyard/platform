@@ -6,7 +6,7 @@ La première version suit un cycle en V : on écrit d'abord ce qu'on veut, puis 
 | --- | --- | --- |
 | [1. Besoins](01-besoins.md) | Tests d'acceptation : une vraie personne fait le parcours | Validé |
 | [2. Architecture](02-architecture.md) | Tests d'intégration : les morceaux marchent ensemble | Validé |
-| [3. Conception détaillée](03-conception.md) et [base de données](schema.sql) | Tests unitaires : chaque fonction marche seule | À relire |
+| [3. Conception détaillée](03-conception.md) et [base de données](../db/migrations/001_first_version.sql) | Tests unitaires : chaque fonction marche seule | À relire |
 | 4. Code | | Après 3 |
 
 Règle : si un besoin change, on modifie son texte **et** son test dans la même pull request.
