@@ -1,0 +1,58 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Pull requests come from strangers: read-only access, no secrets.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+        working-directory: test-street
+      - run: node check.mjs
+        working-directory: test-street
+
+  # Checks the proposed buildings with the rules already in main,
+  # so a pull request cannot pass by changing check.mjs.
+  buildings:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: proposed
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare with main's rules
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ ! -f trusted/test-street/check.mjs ]; then
+            echo "The rules are not in main yet, nothing to compare with."
+            exit 0
+          fi
+          git -C proposed diff --name-status --no-renames "$BASE...$HEAD" > changes.txt
+          node trusted/test-street/check.mjs proposed/test-street/buildings changes.txt

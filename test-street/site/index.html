@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test street</title>
+<style>
+  body { margin: 0; overflow: hidden; font: 16px/1.4 system-ui, sans-serif; color: #111214; }
+  canvas { display: block; touch-action: none; }
+  #panel { position: fixed; left: 20px; top: 20px; background: #fff; padding: 14px 18px; border-radius: 12px; max-width: 260px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { margin: 0; }
+</style>
+<div id="panel"><h1>Test street</h1><p id="info">Loading…</p></div>
+<script type="importmap">{ "imports": { "three": "/three.module.js" } }</script>
+<script type="module" src="/street.js"></script>
+</html>
