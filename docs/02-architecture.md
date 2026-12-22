@@ -54,7 +54,9 @@ La base de données garantit qu'une tâche n'a qu'une réservation active, et qu
 ## Les données
 
 - **Personne** : identifiant GitHub, nom choisi, rôle, bloquée ou non. Pas d'e-mail.
-- **Projet** : nom, but, règles, dépôt, état, étape de création atteinte.
+- **Session** : personne, fin, et l'empreinte du jeton. Le jeton lui-même reste dans le navigateur.
+- **Compte bloqué puis supprimé** : seulement son numéro GitHub, pour qu'il ne revienne pas avec un compte neuf.
+- **Projet** : nom, but, image, règles, dépôt, état, étape de création atteinte.
 - **Tâche** : projet, titre, consigne. Son état se déduit de sa réservation.
 - **Réservation** : tâche, personne, code, état, début, fin.
 - **Contribution** : réservation, pull request, dernière version du code vue, résultat des contrôles, image, version acceptée, message.

@@ -27,7 +27,7 @@ Chaque besoin a un test. Le besoin est rempli quand son test réussit.
 
 | N° | Besoin | Test |
 | --- | --- | --- |
-| B01 | Le responsable crée un projet en donnant un nom, un but et des règles. Le site crée le dépôt GitHub public, sous licence AGPL. | Remplir le formulaire. Le dépôt existe, avec la licence, un README, les règles pour les IA et les contrôles. |
+| B01 | Le responsable crée un projet en donnant un nom, un but, une image et des règles. Le site crée le dépôt GitHub public, sous licence AGPL. | Remplir le formulaire. Le dépôt existe, avec la licence, un README, les règles pour les IA et les contrôles. |
 | B02 | Le dépôt créé est protégé dès le départ. | Essayer d'envoyer du code directement sur `main` avec un compte contributeur : c'est refusé. |
 | B03 | Si la création échoue en route, le responsable voit où ça a bloqué et peut reprendre. | Couper l'accès à GitHub pendant la création, le rétablir, reprendre : un seul dépôt existe et il est complet. |
 | B04 | Seul le responsable peut créer un projet. | Avec un compte contributeur, le formulaire et son adresse directe sont refusés. |
@@ -71,7 +71,7 @@ Chaque besoin a un test. Le besoin est rempli quand son test réussit.
 | --- | --- | --- |
 | B23 | Une contribution acceptée apparaît sur la page du projet avec le nom choisi. | Accepter une contribution et ouvrir la page en navigation privée. |
 | B24 | Chaque contributeur a une page qui montre ce qu'il a construit. | Ouvrir la page d'une personne qui a deux contributions acceptées : on voit les deux. |
-| B25 | Un contributeur peut supprimer son compte. Son travail reste, sans son nom sur le site. | Supprimer un compte : le nom disparaît du site. Il est prévenu que l'historique GitHub, lui, reste public. |
+| B25 | Un contributeur peut supprimer son compte. Son travail reste, sans son nom sur le site. | Supprimer un compte : le nom disparaît du site. Il est prévenu que l'historique GitHub, lui, reste public. Un compte bloqué puis supprimé reste bloqué s'il revient. |
 
 ### Pour tout le site
 

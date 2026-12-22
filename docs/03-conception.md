@@ -1,6 +1,6 @@
 # 3. Conception détaillée de la première version
 
-La base de données est décrite dans [`001_first_version.sql`](../db/migrations/001_first_version.sql). Ce document explique le reste.
+La base de données est décrite dans [`db/migrations/`](../db/migrations/). Ce document explique le reste.
 
 ## Les écrans
 
@@ -16,7 +16,9 @@ La base de données est décrite dans [`001_first_version.sql`](../db/migrations
 | `/gestion/projets/nouveau` | Responsable | Formulaire de création, puis avancement étape par étape. |
 | `/gestion/contributions/:id` | Responsable | Image, fichiers modifiés, contrôles, et les trois décisions. |
 
-Le site commence en français. Tous les textes sont rangés au même endroit, pour pouvoir le traduire.
+Le site commence en français. Tous les textes sont rangés dans `app/texts/`, pour pouvoir le traduire.
+
+Sans base de données configurée, sur l'ordinateur d'un développeur, le site s'ouvre avec des projets et des personnes inventés.
 
 ## La vie d'une réservation
 
@@ -100,7 +102,7 @@ Les deux règles ont été essayées sur le vrai GitHub le 22 décembre 2026 :
 
 ## Connexion
 
-- On se connecte avec GitHub. Le site demande seulement l'identité, puis jette l'accès reçu.
+- On se connecte avec GitHub. Le site demande seulement l'identité, puis rend l'accès reçu à GitHub.
 - La session est gardée dans un cookie que le code de la page ne peut pas lire. Elle dure 30 jours.
 - Chaque action vérifie la personne, son rôle et si elle est bloquée. Cacher un bouton ne suffit pas.
 - Le premier responsable est désigné par son identifiant GitHub dans la configuration du serveur.
