@@ -1,5 +1,7 @@
 # Test street
 
+**This folder is temporary.** It will be removed once the test is done: real projects such as Paris get their own repository, created by the platform.
+
 A small 3D street with 12 plots. Each plot is one task: add a building. It exists to test the way work leaves Commonyard and comes back, not to be a real project.
 
 ## Try it
