@@ -61,10 +61,10 @@ test('the person in charge may change the rules of a project, and whoever review
     await round(db, github);
     return { id: answer.reservation.id, pull, state: (await myWork(db, who))[0]?.state };
   };
-  const rules = [{ path: 'PROJET.md' }, { path: 'checks/project.mjs' }, { path: '.claude/skills/construire/SKILL.md' }, { path: 'src/a.js' }];
+  const rules = [{ path: 'PROJECT.md' }, { path: 'checks/project.mjs' }, { path: '.claude/skills/construire/SKILL.md' }, { path: 'src/a.js' }];
   const mine = await send(rules, 'owner');
   assert.equal(mine.state, 'review');
-  assert.deepEqual((await findReview(db, mine.id))?.rules, ['PROJET.md', 'checks/project.mjs', '.claude/skills/construire/SKILL.md']);
+  assert.deepEqual((await findReview(db, mine.id))?.rules, ['PROJECT.md', 'checks/project.mjs', '.claude/skills/construire/SKILL.md']);
   assert.equal(await approve(db, owner, mine.id, mine.pull.headSha), 'done');
   assert.equal(await finishAccepting(db, github, mine.id), 'done');
 

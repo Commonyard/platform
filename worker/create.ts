@@ -8,21 +8,14 @@ import type { Github } from '../github/client.ts';
 export type Creation = { ok: true } | { ok: false; why: 'taken' | 'unprotected' | 'failed' };
 type Row = { id: number; slug: string; name: string; purpose: string; rules: string; setup_step: SetupStep; repo_name: string | null };
 
-const SKILLS = ['faire-une-tache', 'preparer-le-projet', 'decouper-en-taches', 'relire-un-travail', 'assembler'];
-/** Where each starting file goes in the project, and where we keep it. */
-const TEMPLATE: [path: string, ours: string][] = [
-  ['README.md', 'README.md'], ['CLAUDE.md', 'CLAUDE.md'], ['PROJET.md', 'PROJET.md'], ['checks/run.mjs', 'checks/run.mjs'],
-  ['.github/workflows/check.yml', '.github/workflows/check.yml'],
-  ['.gitignore', '.gitignore.txt'], // npm and other tools treat a real .gitignore in a special way
-  // Claude reads these by itself. Kept elsewhere here, so that they are not used for the platform.
-  ...SKILLS.map((name): [string, string] => [`.claude/skills/${name}/SKILL.md`, `skills/${name}.md`]),
-];
+const TEMPLATE = ['README.md', 'CLAUDE.md', 'PROJECT.md', '.gitignore', 'checks/run.mjs', '.github/workflows/check.yml'];
 
 /** The starting files of a project, filled in. */
 export async function startingFiles(project: Pick<Row, 'name' | 'slug' | 'purpose' | 'rules'>, site: string): Promise<{ path: string; text: string }[]> {
   const words: Record<string, string> = { ...project, site: site.replace(/\/$/, '') };
-  return Promise.all(TEMPLATE.map(async ([path, ours]) => {
-    const text = await readFile(join(process.cwd(), 'project-template', ours), 'utf8');
+  return Promise.all(TEMPLATE.map(async (path) => {
+    // npm and other tools treat a real .gitignore in a special way.
+    const text = await readFile(join(process.cwd(), 'project-template', path === '.gitignore' ? '.gitignore.txt' : path), 'utf8');
     // Only documents are filled in: nothing written in the form can reach a program.
     return { path, text: path.endsWith('.md') ? `${text.replace(/\{\{(\w+)\}\}/g, (_, key: string) => words[key] ?? '').trimEnd()}\n` : text };
   }));

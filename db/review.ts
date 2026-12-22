@@ -1,4 +1,5 @@
 // What the person in charge reads and decides.
+import { MAX_MESSAGE } from '../core/roles.ts';
 import type { Database, Sql } from './database.ts';
 import { applyEvent, note } from './reservations.ts';
 
@@ -30,7 +31,6 @@ export const taskPicture = async (sql: Sql, slug: string, number: number) =>
     `select c.preview from contributions c join reservations r on r.id = c.reservation_id join tasks t on t.id = r.task_id join projects p on p.id = t.project_id
      where p.slug = $1 and t.number = $2 and r.end_reason = 'accepted' and p.state = 'open'`, [slug, number])).rows[0]?.preview ?? null;
 
-export const MAX_MESSAGE = 1000;
 export function readMessage(value: unknown): string | null {
   const text = typeof value === 'string' ? value.replaceAll('\r\n', '\n').trim() : '';
   return text && text.length <= MAX_MESSAGE ? text : null;

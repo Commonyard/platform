@@ -29,7 +29,7 @@ const inside = (path: string, folder: string) => path === folder || path.startsW
 export function protectedChanges(files: ChangedFile[], byOwner = false): string[] {
   const isProtected = (path: string) => {
     const p = path.toLowerCase(); // some computers treat "Checks" and "checks" as the same folder
-    return inside(p, '.github') || (!byOwner && (inside(p, 'checks') || inside(p, '.claude') || p === 'claude.md' || p === 'projet.md'));
+    return inside(p, '.github') || (!byOwner && (inside(p, 'checks') || inside(p, '.claude') || p === 'claude.md' || p === 'project.md'));
   };
   const touched = files.flatMap((f) => (f.previousPath ? [f.previousPath, f.path] : [f.path]));
   return [...new Set(touched.filter(isProtected))];

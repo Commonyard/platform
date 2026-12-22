@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { splitLink } from '../../../../core/roles.ts';
 import { findManaged } from '../../../../db/manage.ts';
 import { allowed, database, demo } from '../../../server.ts';
 import { t } from '../../../texts/fr.ts';
@@ -32,6 +33,9 @@ export default async function ManageProjectPage({ params, searchParams }: Props)
             {project.state === 'open' && <Link className="button" href={`/projets/${project.slug}`}>{t.manage.seePage}</Link>}
             {!demo && <a className="button" href={`https://github.com/${project.repository}`} target="_blank" rel="noopener">{t.manage.seeRepo}</a>}
           </div>
+          {!demo && project.repository && project.tasks > 0 && (
+            <div className="actions"><a className="button" href={splitLink({ name: project.name, repository: project.repository }, project.lastNumber)} target="_blank" rel="noopener">{t.manage.split}</a></div>
+          )}
           <TasksForm project={project.slug} isNew={project.tasks === 0} />
           <form action={runProject} className="panel above">
             <input type="hidden" name="id" value={project.id} />

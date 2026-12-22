@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
-import { findReview, MAX_MESSAGE } from '../../../../db/review.ts';
+import { MAX_MESSAGE, reviewLink } from '../../../../core/roles.ts';
+import { findReview } from '../../../../db/review.ts';
 import { allowed, database, demo } from '../../../server.ts';
 import { t } from '../../../texts/fr.ts';
 import { acceptWork, replyToWork } from '../../actions.ts';
@@ -32,7 +33,12 @@ export default async function ReviewPage({ params, searchParams }: Props) {
           <p className="lead">{t.manage.from(work.person)}</p>
           <p className="message">{work.rules.length ? t.manage.rulesChange : t.manage.checksOk}</p>
           {work.rules.length > 0 && <ul className="points">{work.rules.map((path) => <li key={path}>{path}</li>)}</ul>}
-          {!demo && <p className="above-small"><a className="text" href={`https://github.com/${work.repository}/pull/${work.pullNumber}/files`} target="_blank" rel="noopener">{t.manage.seeCode}</a></p>}
+          {!demo && (
+            <div className="actions">
+              <a className="button" href={reviewLink({ name: work.project, repository: work.repository }, work.pullNumber, work)} target="_blank" rel="noopener">{t.manage.askClaude}</a>
+              <a className="text" href={`https://github.com/${work.repository}/pull/${work.pullNumber}/files`} target="_blank" rel="noopener">{t.manage.seeCode}</a>
+            </div>
+          )}
           {work.accepting ? <p className="message">{t.manage.accepting}</p> : (
             <>
               <form action={acceptWork} className="fields">
@@ -46,7 +52,7 @@ export default async function ReviewPage({ params, searchParams }: Props) {
                   <label htmlFor="message">{t.manage.message}</label><p id="aide" className="small soft">{t.manage.messageHelp}</p>
                   <textarea id="message" name="message" rows={4} maxLength={MAX_MESSAGE} aria-describedby="aide" required />
                 </div>
-                <div className="tabs">
+                <div className="actions">
                   <button className="button" name="decision" value="correction_asked">{t.manage.ask}</button>
                   <button className="button" name="decision" value="refused">{t.manage.refuse}</button>
                 </div>

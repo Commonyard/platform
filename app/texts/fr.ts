@@ -162,6 +162,7 @@ export const t = {
     noPicture: 'Pas d’image pour ce travail',
     asked: 'Ce qui était demandé',
     seeCode: 'Voir le code sur GitHub',
+    askClaude: 'Demander son avis à Claude',
     checksOk: 'Les tests marchent, et les fichiers qui servent à vérifier n’ont pas été touchés.',
     rulesChange: 'Les tests marchent. Ce travail change les règles du projet, donc la façon de faire et de vérifier toutes les prochaines tâches :',
     accept: 'Accepter',
@@ -218,8 +219,23 @@ export const t = {
     stop: 'Arrêter le projet', stopText: 'Il disparaît du site, et les tâches en cours sont rendues.',
     start: 'Rouvrir le projet',
     addTasks: 'Ajouter des tâches',
+    split: 'Trouver des tâches avec Claude',
     tasksHelp: 'Une liste au format JSON. Si une ligne est fausse, rien n’est ajouté.',
-    firstTask: '[\n  {\n    "number": 1,\n    "title": "Préparer le projet",\n    "brief": "Suis le skill preparer-le-projet. Tu peux changer CLAUDE.md, PROJET.md, .claude/ et checks/."\n  }\n]',
+    firstTask: JSON.stringify([{
+      number: 1,
+      title: 'Préparer le projet',
+      brief: `Des dizaines de personnes vont construire ce projet sans se parler, chacune avec son Claude. Pose les bases qui feront tenir leurs morceaux ensemble.
+
+Mets-toi d'abord d'accord avec la personne sur ce qu'on pourra faire avec la première version.
+
+À la fin, il y a :
+- un socle simple, rangé pour que deux tâches ne changent presque jamais le même fichier ;
+- deux vrais morceaux faits jusqu'au bout, qui servent d'exemple ;
+- checks/project.mjs, qui refuse ce qu'une machine peut repérer et, si le résultat se voit, en produit une image ;
+- PROJECT.md, en une page : comment c'est rangé, comment le lancer, à quoi ressemble un bon morceau.
+
+Tu peux changer CLAUDE.md, PROJECT.md, .claude/ et checks/.`,
+    }], null, 2),
     firstHelp: 'Commence par cette tâche, déjà écrite. Ajoute-la, puis prends-la toi-même : ton Claude posera les bases du projet avec toi. Les autres tâches viendront après.',
     tasksExample: '[\n  { "number": 1, "title": "Rue de Rivoli", "brief": "Construire la rue en 3D : immeubles, trottoirs et arbres." }\n]',
     tasksAdded: (n: number) => (n > 1 ? `${n} tâches ajoutées.` : '1 tâche ajoutée.'),

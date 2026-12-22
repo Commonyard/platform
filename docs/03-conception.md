@@ -77,7 +77,7 @@ Rien ne tourne en permanence : un hébergement gratuit s'endort quand personne n
 Pour chaque pull request :
 
 1. **Relier.** Chercher la ligne `Commonyard:`. Vérifier le code, l'auteur, le dépôt et la branche visée. Sinon, l'ignorer.
-2. **Regarder les fichiers modifiés.** Le site lit lui-même la liste chez GitHub. Un changement dans `.github/`, `.claude/`, `checks/`, `CLAUDE.md` ou `PROJET.md` met la contribution en correction, même si les contrôles sont verts.
+2. **Regarder les fichiers modifiés.** Le site lit lui-même la liste chez GitHub. Un changement dans `.github/`, `.claude/`, `checks/`, `CLAUDE.md` ou `PROJECT.md` met la contribution en correction, même si les contrôles sont verts.
 3. **Lire les contrôles** de la dernière version du code, produits par GitHub Actions et rien d'autre.
 4. **Prendre l'image**, si le projet en produit une (étape 5). Elle est décodée, réduite et réenregistrée par le site. Une image trop lourde ou illisible est ignorée. Elle s'appelle `picture.png`, dans un fichier nommé `picture` déposé par les contrôles. Seul le responsable la voit avant d'accepter ; ensuite, elle est publique.
 
@@ -112,23 +112,19 @@ Les deux règles ont été essayées sur le vrai GitHub le 22 décembre 2026 :
 - **`only-commonyard`** : seule l'application peut modifier `main`, et seulement par une pull request.
 - **`checks-without-exception`** : pull request et contrôles obligatoires, sans exception, même pour l'application et le propriétaire.
 
-### Le protocole donné à Claude
+### Ce qu'on dit à Claude
 
-Quand quelqu'un ouvre une tâche, Claude reçoit le dépôt du projet. Il y lit tout seul `CLAUDE.md` et les skills rangés dans `.claude/skills/`. Personne n'a rien à installer.
+On dit à Claude ce qu'il ne peut pas deviner, et rien de plus. Il sait déjà coder, tester et relire : lui expliquer comment faire le rend moins bon. Ces textes sont en anglais, sauf les consignes des tâches, que les gens lisent.
 
-| Fichier | Contenu | Écrit par |
+| Où | Contenu | Pour qui |
 | --- | --- | --- |
-| `CLAUDE.md` | Les règles qui valent partout | Le site, avec les règles du formulaire |
-| `PROJET.md` | Le but, le rangement, comment lancer, l'exemple à suivre | Le créateur, avec le skill `preparer-le-projet` |
-| `faire-une-tache` | Comprendre, faire, vérifier, envoyer | Commun à tous les projets |
-| `preparer-le-projet`, `decouper-en-taches`, `relire-un-travail`, `assembler` | Un skill par rôle | Commun à tous les projets |
-| Autres skills | Une sorte de tâche, comme construire une rue | Le créateur |
+| `CLAUDE.md` du projet | Le but, et cinq choses à savoir | Tout le monde. Claude le lit tout seul. |
+| `PROJECT.md` du projet | Comment c'est rangé, comment le lancer, à quoi ressemble un bon morceau. Écrit par le créateur avec son Claude. | Tout le monde |
+| `core/roles.ts` | Un court texte pour trouver des tâches, un autre pour donner un avis sur un travail | Le responsable, avec deux boutons dans la gestion. Un contributeur ne les voit jamais. |
 
-Un projet neuf n'est pas prêt : son `PROJET.md` dit à Claude de s'arrêter. La page de gestion propose donc une première tâche déjà écrite, « Préparer le projet », que le responsable prend lui-même.
+Un projet neuf n'est pas prêt : son `PROJECT.md` dit à Claude de s'arrêter. La page de gestion propose donc une première tâche déjà écrite, « Préparer le projet », que le responsable prend lui-même.
 
-Pour cela, le responsable du site peut modifier `CLAUDE.md`, `PROJET.md`, `.claude/` et `checks/` en faisant une tâche. Ces changements sont signalés à la relecture. Les contributeurs ne le peuvent pas, et personne ne peut modifier `.github/` de cette façon.
-
-Pour l'instant, c'est le responsable qui utilise les skills des rôles, avec son propre Claude. Le site ne les donne pas encore à d'autres.
+Pour cela, le responsable du site peut modifier `CLAUDE.md`, `PROJECT.md`, `.claude/` et `checks/` en faisant une tâche. Ces changements sont signalés à la relecture. Les contributeurs ne le peuvent pas, et personne ne peut modifier `.github/` de cette façon.
 
 Les fichiers de départ sont dans `project-template/`. Seuls les documents sont remplis avec ce qui est écrit dans le formulaire, jamais les programmes.
 

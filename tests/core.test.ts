@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { brief, claudeLink, type Work } from '../core/brief.ts';
 import { verdict, type CheckRun } from '../core/checks.ts';
 import { codeLine, newCode, readCode } from '../core/code.ts';
+import { reviewLink, reviewPrompt, splitLink, splitPrompt } from '../core/roles.ts';
 import { belongsTo, protectedChanges } from '../core/pull.ts';
 import { next, TIME_TO_CORRECT, type Event, type Status } from '../core/reservation.ts';
 import { may, type Action, type Person } from '../core/rights.ts';
@@ -139,4 +140,15 @@ test('U09 rights of each role', () => {
   for (const [action, row] of Object.entries(table)) {
     assert.equal(people.map((p) => (may(p, action as Action) ? 'y' : 'n')).join(''), row, action);
   }
+});
+
+test('the person in charge opens Claude with the right project and the right text', () => {
+  const project = { name: 'Paris en 3D', repository: 'Commonyard/paris-3d' };
+  const task = { title: 'Rue & « place »', brief: 'Une ligne.\n100 % + le reste' };
+  const read = (link: string) => new URL(link).searchParams;
+  assert.equal(read(splitLink(project, 16)).get('prompt'), splitPrompt(project, 16));
+  assert.match(splitPrompt(project, 16), /"number": 17/);
+  assert.equal(read(reviewLink(project, 8, task)).get('repositories'), project.repository);
+  assert.equal(read(reviewLink(project, 8, task)).get('prompt'), reviewPrompt(project, 8, task));
+  assert.ok(reviewPrompt(project, 8, task).includes(`#8`) && reviewPrompt(project, 8, task).includes(task.brief));
 });

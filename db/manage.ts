@@ -6,13 +6,14 @@ import { applyEvent, note } from './reservations.ts';
 export type SetupStep = 'saved' | 'repo' | 'files' | 'protected' | 'verified';
 export type Managed = {
   id: number; slug: string; name: string; purpose: string; rules: string; state: 'creating' | 'open' | 'paused' | 'archived';
-  step: SetupStep; repository: string | null; tasks: number; accepted: number;
+  step: SetupStep; repository: string | null; tasks: number; accepted: number; lastNumber: number;
 };
 export type Member = { id: number; name: string; login: string; role: 'contributor' | 'owner'; blocked: boolean; invited: boolean; since: Date; accepted: number };
 
 const PROJECTS = `
   select p.id, p.slug, p.name, p.purpose, p.rules, p.state, p.setup_step as step, p.repo_name as repository,
-         count(s.task_id)::int as tasks, count(*) filter (where s.state = 'accepted')::int as accepted
+         count(s.task_id)::int as tasks, count(*) filter (where s.state = 'accepted')::int as accepted,
+         coalesce((select max(number) from tasks where project_id = p.id), 0) as "lastNumber"
   from projects p left join task_states s on s.project_id = p.id`;
 export const listManaged = async (sql: Sql) => (await sql.query<Managed>(`${PROJECTS} group by p.id order by p.id desc`)).rows;
 export const findManaged = async (sql: Sql, slug: string) =>
