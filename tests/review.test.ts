@@ -50,6 +50,29 @@ test('accepting adds the work to the project', async () => {
   assert.equal(await state(), 'accepted');
 });
 
+test('the person in charge may change the rules of a project, and whoever reviews sees it', async () => {
+  const send = async (files: { path: string }[], role: 'owner' | 'contributor') => {
+    const [who, place] = [await person(db), await project(db)];
+    const { github_id: authorId } = (await db.query<{ github_id: number }>('update people set role = $2 where id = $1 returning github_id', [who, role])).rows[0]!;
+    const answer = await reserve(db, who, place.tasks[0]!);
+    assert.ok(answer.ok);
+    const pull = github.open(place.repo, { repoId: place.repoId, authorId, description: codeLine(answer.reservation.code), files });
+    github.finish(pull, 'success');
+    await round(db, github);
+    return { id: answer.reservation.id, pull, state: (await myWork(db, who))[0]?.state };
+  };
+  const rules = [{ path: 'PROJECT.md' }, { path: 'checks/project.mjs' }, { path: '.claude/skills/construire/SKILL.md' }, { path: 'src/a.js' }];
+  const mine = await send(rules, 'owner');
+  assert.equal(mine.state, 'review');
+  assert.deepEqual((await findReview(db, mine.id))?.rules, ['PROJECT.md', 'checks/project.mjs', '.claude/skills/construire/SKILL.md']);
+  assert.equal(await approve(db, owner, mine.id, mine.pull.headSha), 'done');
+  assert.equal(await finishAccepting(db, github, mine.id), 'done');
+
+  assert.equal((await send(rules, 'contributor')).state, 'correction');
+  assert.equal((await send([{ path: '.github/workflows/check.yml' }], 'owner')).state, 'correction');
+  assert.deepEqual((await findReview(db, (await send([{ path: 'src/a.js' }], 'owner')).id))?.rules, []);
+});
+
 test('I11 a version nobody looked at is never accepted', async () => {
   const seen = await waiting();
   github.push(seen.pull);

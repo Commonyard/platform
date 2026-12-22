@@ -22,11 +22,13 @@ ${codeLine(code)}
 Si tu ne peux pas envoyer ton travail, explique-le à la personne et arrête-toi.`;
 }
 
-/** Opens Claude Code in the browser, with the project and the brief already filled in. */
-export function claudeLink(work: Work): string {
+export const claudeLink = (work: Work) => openClaude(work.repository, brief(work));
+
+/** Opens Claude Code in the browser, with the project and the text already filled in. */
+export function openClaude(repository: string, prompt: string): string {
   const url = new URL('https://claude.ai/code');
-  url.searchParams.set('repositories', work.repository);
-  url.searchParams.set('prompt', brief(work));
+  url.searchParams.set('repositories', repository);
+  url.searchParams.set('prompt', prompt);
   // Spaces as %20: "+" is not read as a space everywhere.
   return url.href.replaceAll('+', '%20');
 }

@@ -90,7 +90,7 @@ Une personne invitée peut être imprudente, et un compte peut être volé. On p
 | Risque | Réponse |
 | --- | --- |
 | Envoyer du code sur `main` sans relecture | Une règle réserve les modifications de `main` à l'application Commonyard. Une seconde règle, **sans exception possible**, exige les contrôles. |
-| Modifier les contrôles dans sa contribution | Les règles viennent de `main`, jamais de la contribution. Tout changement dans `.github/` ou dans les contrôles est signalé et refusé pour une tâche normale. |
+| Modifier les contrôles dans sa contribution | Les règles viennent de `main`, jamais de la contribution. Tout changement dans `.github/` ou dans les contrôles est refusé. Seul le responsable peut changer les règles d'un projet, jamais `.github/`, et la relecture le signale. |
 | Voler une clé pendant les contrôles | Aucune clé dans les dépôts de projets. Une personne qui peut écrire dans un dépôt peut lire ses secrets, donc il ne doit y en avoir aucun. |
 | Une personne invitée lance ses propres automatismes | Possible, car elle peut écrire dans le dépôt. Elle n'atteint ni `main` ni la clé de l'application. C'est pourquoi la voie A reste réservée aux personnes invitées. |
 | Changer le code après la relecture | La fusion porte sur la version exacte qui a été relue. |

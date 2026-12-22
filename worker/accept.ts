@@ -5,7 +5,7 @@ import { applyEvent, note } from '../db/reservations.ts';
 import type { Github } from '../github/client.ts';
 
 export type Accepted = 'done' | 'changed' | 'not_ready' | 'conflict' | 'gone';
-type Work = { pull_number: number; approved_sha: string; repo_name: string; required_checks: string[] };
+type Work = { pull_number: number; approved_sha: string; by_owner: boolean; repo_name: string; required_checks: string[] };
 
 /**
  * Second half of accepting. Reads GitHub again, then adds this exact version to the project.
@@ -13,8 +13,8 @@ type Work = { pull_number: number; approved_sha: string; repo_name: string; requ
  */
 export async function finishAccepting(db: Database, github: Github, id: number, now = new Date()): Promise<Accepted> {
   const work = (await db.query<Work>(
-    `select c.pull_number, c.approved_sha, p.repo_name, p.required_checks
-     from contributions c join reservations r on r.id = c.reservation_id join tasks t on t.id = r.task_id join projects p on p.id = t.project_id
+    `select c.pull_number, c.approved_sha, h.role = 'owner' as by_owner, p.repo_name, p.required_checks
+     from contributions c join reservations r on r.id = c.reservation_id join tasks t on t.id = r.task_id join projects p on p.id = t.project_id join people h on h.id = r.person_id
      where r.id = $1 and r.ended_at is null and r.status = 'review' and c.approved_sha is not null`, [id])).rows[0];
   if (!work) return 'gone';
   const { repo_name: repo, pull_number: number, approved_sha: sha } = work;
@@ -32,7 +32,7 @@ export async function finishAccepting(db: Database, github: Github, id: number, 
   if (pull.merged && pull.headSha === sha) return end(); // stopped just after adding it
   if (!pull.open || pull.headSha !== sha || pull.base !== 'main') return giveUp('changed');
   const files = await github.changedFiles(repo, number);
-  if (!files || protectedChanges(files).length) return giveUp('not_ready');
+  if (!files || protectedChanges(files, work.by_owner).length) return giveUp('not_ready');
   if (verdict(work.required_checks, await github.checkRuns(repo, sha)).state !== 'passed') return giveUp('not_ready');
 
   const result = await github.merge(repo, number, sha);

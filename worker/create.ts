@@ -8,7 +8,7 @@ import type { Github } from '../github/client.ts';
 export type Creation = { ok: true } | { ok: false; why: 'taken' | 'unprotected' | 'failed' };
 type Row = { id: number; slug: string; name: string; purpose: string; rules: string; setup_step: SetupStep; repo_name: string | null };
 
-const TEMPLATE = ['README.md', 'CLAUDE.md', '.gitignore', 'checks/run.mjs', '.github/workflows/check.yml'];
+const TEMPLATE = ['README.md', 'CLAUDE.md', 'PROJECT.md', '.gitignore', 'checks/run.mjs', '.github/workflows/check.yml'];
 
 /** The starting files of a project, filled in. */
 export async function startingFiles(project: Pick<Row, 'name' | 'slug' | 'purpose' | 'rules'>, site: string): Promise<{ path: string; text: string }[]> {

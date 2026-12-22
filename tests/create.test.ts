@@ -6,6 +6,8 @@ import { dirname, join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
 import { protectedChanges } from '../core/pull.ts';
 import { readProject, slugOf } from '../core/project.ts';
+import { readTasks } from '../core/tasks.ts';
+import { t } from '../app/texts/fr.ts';
 import type { Database } from '../db/database.ts';
 import { findManaged, invitePerson, listPeople, saveProject, setBlocked, setRunning } from '../db/manage.ts';
 import { findProject, myPast, myWork } from '../db/reading.ts';
@@ -36,7 +38,7 @@ test('U11 I01 a new project is created, protected, then opened', async () => {
   assert.deepEqual(await go(), { ok: true });
   assert.ok(await findProject(db, slug));
   const { files, checks } = github.repos.get(repo)!;
-  assert.deepEqual([...files.keys()].sort(), ['.github/workflows/check.yml', '.gitignore', 'CLAUDE.md', 'README.md', 'checks/run.mjs']);
+  assert.deepEqual([...files.keys()].sort(), ['.github/workflows/check.yml', '.gitignore', 'CLAUDE.md', 'PROJECT.md', 'README.md', 'checks/run.mjs']);
   assert.match(files.get('CLAUDE.md')!, /- Reste simple\.\n$/);
   assert.match(files.get('README.md')!, new RegExp(`https://site.example/projets/${slug}\\)`));
   assert.ok(![...files.values()].some((text) => /\{\{\w+\}\}/.test(text)));
@@ -73,7 +75,12 @@ test('what is written in the form never reaches a program', async () => {
   const files = await startingFiles({ name: '{{rules}} $& `x`', slug: 'x', purpose: '${{ secrets.X }}', rules: '{{name}}' }, 'https://s.example');
   for (const { path, text } of files) if (!path.endsWith('.md')) assert.ok(!text.includes('secrets') && !text.includes('`x`'), path);
   // Every file that judges the work is protected.
-  assert.deepEqual(protectedChanges(files), ['CLAUDE.md', 'checks/run.mjs', '.github/workflows/check.yml']);
+  assert.deepEqual(files.map((f) => f.path).filter((p) => !protectedChanges(files).includes(p)), ['README.md', '.gitignore']);
+});
+
+test('the first task of a project can be added as it is', () => {
+  const read = readTasks(t.manage.firstTask);
+  assert.ok(read.ok && read.tasks.length === 1, JSON.stringify(read));
 });
 
 test('project names', () => {
