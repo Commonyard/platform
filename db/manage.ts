@@ -63,7 +63,7 @@ export async function invitePerson(db: Database, ownerId: number, personId: numb
   });
 }
 
-/** Takes effect at once on the site. Their access on GitHub is removed at the next round. */
+/** Takes effect at once on the site. Their access on GitHub is removed just after. */
 export async function setBlocked(db: Database, ownerId: number, personId: number, blocked: boolean, now = new Date()): Promise<void> {
   await db.transaction(async (sql) => {
     const changed = (await sql.query(

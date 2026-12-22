@@ -14,10 +14,10 @@ type Known = { reservation_id: number; head_sha: string; status: string };
 
 const OVERLAP = 5 * 60 * 1000; // our clock and GitHub's may differ a little
 
-/** One complete round: every open project, then the reservations whose time is over. */
-export async function round(db: Database, github: Github, now = new Date()): Promise<void> {
+/** One round: these open projects, or all of them, then their reservations whose time is over. */
+export async function round(db: Database, github: Github, now = new Date(), only: number[] | null = null): Promise<void> {
   const { rows: projects } = await db.query<Project>(
-    `select id, repo_name, repo_id, required_checks, synced_at from projects where state = 'open' order by id`);
+    `select id, repo_name, repo_id, required_checks, synced_at from projects where state = 'open' and ($1::bigint[] is null or id = any($1)) order by id`, [only]);
   const unreachable: number[] = [];
   for (const project of projects) {
     try {
@@ -28,7 +28,7 @@ export async function round(db: Database, github: Github, now = new Date()): Pro
       console.error(`could not follow ${project.repo_name}:`, (error as Error).message);
     }
   }
-  await expireAll(db, now, unreachable);
+  await expireAll(db, now, unreachable, only);
 }
 
 async function followProject(db: Database, github: Github, project: Project, now: Date) {
@@ -50,7 +50,7 @@ async function followProject(db: Database, github: Github, project: Project, now
      where t.project_id = $1 and r.ended_at is null and c.approved_sha is not null and c.updated_at < $2`, [project.id, new Date(now.getTime() - 60_000)]);
   for (const { reservation_id } of accepted) await finishAccepting(db, github, reservation_id, now);
 
-  await db.query('update projects set synced_at = $2 where id = $1', [project.id, now]);
+  await db.query('update projects set synced_at = $2, looked_at = $2 where id = $1', [project.id, now]);
 }
 
 async function followPull(db: Database, project: Project, pull: RemotePull, now: Date) {

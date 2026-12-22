@@ -9,7 +9,8 @@ flowchart LR
   P -->|clique, puis Envoyer| C[Claude Code dans son navigateur]
   C -->|pull request| G[Dépôt du projet]
   G -->|lance| K[Contrôles automatiques]
-  S -->|regarde toutes les 30 secondes| G
+  G -->|prévient quand quelque chose change| S
+  S -->|va lire ce qui a changé| G
   S -->|lit le résultat| K
   R[Responsable] -->|accepte ou refuse| S
   S -->|crée le dépôt, fusionne| G
@@ -24,7 +25,7 @@ Le site ne fait jamais tourner le code des contributeurs et ne parle jamais à C
 | Site | Pages, réservations, décisions | TypeScript, Next.js |
 | Base de données | Tâches, réservations, historique | PostgreSQL |
 | Lien avec GitHub | Connexion, création des dépôts, suivi des pull requests, fusion | Une application GitHub « Commonyard » |
-| Travail en arrière-plan | Suivi des pull requests, réservations expirées | Une tâche lancée toutes les 30 secondes |
+| Suivi de GitHub | Pull requests, réservations expirées | Déclenché par un message de GitHub ou par une visite. Rien ne tourne en permanence. |
 | Modèle de projet | Fichiers de départ de chaque dépôt | Le dossier `project-template/` de ce dépôt |
 | Contrôles | Tests et image du résultat | GitHub Actions, dans le dépôt du projet |
 
@@ -96,6 +97,7 @@ Une personne invitée peut être imprudente, et un compte peut être volé. On p
 | Consigne piégée qui trompe le Claude de quelqu'un | Seul le responsable écrit les consignes. Elles sont affichées en entier avant le lancement. |
 | Texte piégé dans un nom ou un titre | Affiché comme du texte, jamais comme du code. |
 | Image ou démonstration dangereuse | Le site n'affiche que des images qu'il a réenregistrées lui-même. Il n'héberge pas le code des projets. |
+| Faux message envoyé à la place de GitHub | Chaque message est signé avec un secret partagé. Même un vrai message ne donne que le numéro du dépôt : le site va lire lui-même ce qui s'est passé. |
 | Vol de la clé de l'application GitHub | Clé gardée uniquement par le serveur, avec les droits les plus faibles possibles. Une procédure de remplacement est écrite avant l'ouverture. |
 
 ### Droits de l'application GitHub
@@ -126,6 +128,7 @@ Créer des dépôts demande un droit puissant. Il ne sert qu'à la création, au
 | I11 | Fusion refusée si un contrôle échoue ou si le code a changé | B21, B22 |
 | I12 | Contribution acceptée visible sur le projet et sur la page de la personne | B23, B24 |
 | I13 | Arrêt d'un projet, invitation, blocage d'une personne et retrait de son accès | B28, B29 |
+| I14 | Messages de GitHub : faux, en double, perdus | B16, B27 |
 
 B08 et B26 se vérifient avec de vraies personnes et de vrais appareils, pas à ce niveau.
 
@@ -139,6 +142,6 @@ B08 et B26 se vérifient avec de vraies personnes et de vrais appareils, pas à 
 
 | Question | Proposition |
 | --- | --- |
-| Où héberger le site et la base ? | À choisir avant le code. Critères : Europe, sauvegardes, coût proche de zéro au début. |
+| Où héberger le site et la base ? | Netlify et Neon, gratuits. Voir [la mise en ligne](04-mise-en-ligne.md). Rien dans le code ne dépend d'eux. |
 | Combien de temps dure une réservation ? | 4 heures, puis 48 heures pour corriger. À ajuster avec les 10 premières personnes. |
 | Qui paie si le projet grandit ? | Rien à décider tant que le site ne fait pas tourner d'IA : chacun utilise son propre Claude. |

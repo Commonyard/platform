@@ -68,9 +68,11 @@ Si tu ne peux pas envoyer ton travail, explique-le à la personne et arrête-toi
 
 ## Suivre GitHub
 
-Toutes les 30 secondes, le site demande à GitHub les pull requests qui ont bougé dans chaque projet ouvert. Il n'attend pas de messages de GitHub.
+Rien ne tourne en permanence : un hébergement gratuit s'endort quand personne ne vient, et la base de données aussi. Deux choses réveillent le suivi.
 
-C'est plus simple et plus sûr : pas d'adresse publique à protéger contre les faux messages, rien à rattraper après une panne, et le site marche aussi sur l'ordinateur d'un développeur. Si les projets deviennent trop nombreux, on ajoutera les messages de GitHub en plus.
+**Un message de GitHub.** GitHub appelle l'adresse `/github` quand une pull request change ou quand des contrôles se terminent. Le site vérifie la signature et garde seulement le numéro du dépôt. Il répond tout de suite, puis va lire chez GitHub ce qui a bougé dans ce projet. Il ne croit jamais le contenu du message : un message en double, en retard ou dans le désordre ne change rien.
+
+**Une visite.** GitHub ne renvoie pas un message perdu. Quand quelqu'un ouvre un projet, une tâche, « Mes tâches » ou la gestion, le site regarde donc aussi les projets où il y a du travail en cours, au plus une fois toutes les 5 minutes par projet. Il attend seulement 20 secondes quand une réservation est terminée, quand une personne doit accepter l'invitation de GitHub, ou quand le secret des messages n'est pas configuré, par exemple sur l'ordinateur d'un développeur.
 
 Pour chaque pull request :
 
@@ -83,8 +85,6 @@ Une pull request créée avant la fin du délai compte, même si le site la voit
 
 Une seule pull request compte par réservation : la première. La fermer rend la tâche.
 
-Le suivi tourne dans le même programme que le site. Il faut donc un hébergement toujours allumé pour le vrai site. La démonstration en ligne n'en a pas besoin.
-
 ## Accepter une contribution
 
 1. Relire l'état chez GitHub : version, contrôles, fichiers.
@@ -93,7 +93,7 @@ Le suivi tourne dans le même programme que le site. Il faut donc un hébergemen
 4. Demander la fusion de cette version précise.
 5. Terminer la réservation.
 
-Si le site s'arrête entre 4 et 5, le passage suivant voit que la pull request est fusionnée et termine le travail. Si GitHub refuse la fusion, la contribution revient en relecture avec l'explication.
+Si le site s'arrête entre 4 et 5, le regard suivant voit que la pull request est fusionnée et termine le travail. Si GitHub refuse la fusion, la contribution revient en relecture avec l'explication.
 
 ## Créer un projet
 
@@ -118,7 +118,7 @@ Les fichiers de départ sont dans `project-template/`. Seuls les documents sont 
 
 - Le responsable invite une personne sur le site. Elle peut alors prendre une tâche.
 - Quand elle prend sa première tâche dans un projet, le site lui donne accès au dépôt. GitHub lui envoie une invitation, et « Mes tâches » lui demande de l'accepter.
-- Quand elle est bloquée ou supprime son compte, l'accès est retiré. Si GitHub ne répond pas, le site réessaie toutes les 30 secondes.
+- Quand elle est bloquée ou supprime son compte, l'accès est retiré tout de suite. Si GitHub ne répond pas, le site réessaie aux visites suivantes.
 
 ## Connexion
 

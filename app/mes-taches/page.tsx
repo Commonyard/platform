@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { brief, claudeLink, type Work } from '../../core/brief.ts';
 import { myPast, myWork, type MyWork } from '../../db/reading.ts';
 import { When } from '../parts/pieces.tsx';
+import { keepUp } from '../keep-up.ts';
 import { allowed, database, demo } from '../server.ts';
 import { t } from '../texts/fr.ts';
 import { giveTaskBack, pretend } from './actions.ts';
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: t.mine.title };
 
 export default async function MyTasksPage() {
   const person = await allowed('see_own_work', '/mes-taches');
+  await keepUp();
   const db = await database();
   const [current, past] = await Promise.all([myWork(db, person.id), myPast(db, person.id)]);
   return (

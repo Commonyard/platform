@@ -80,11 +80,12 @@ export async function applyEvent(
   return changed;
 }
 
-/** Frees the tasks whose time is over, except in these projects. Returns how many. */
-export async function expireAll(db: Database, now = new Date(), exceptProjects: number[] = []): Promise<number> {
+/** Frees the tasks whose time is over, except in some projects, or only in some. Returns how many. */
+export async function expireAll(db: Database, now = new Date(), except: number[] = [], only: number[] | null = null): Promise<number> {
   const late = (await db.query<{ id: number }>(
     `select r.id from reservations r join tasks t on t.id = r.task_id
-     where r.ended_at is null and r.expires_at <= $1 and t.project_id <> all($2::bigint[]) order by r.id`, [now, exceptProjects])).rows;
+     where r.ended_at is null and r.expires_at <= $1 and t.project_id <> all($2::bigint[])
+       and ($3::bigint[] is null or t.project_id = any($3)) order by r.id`, [now, except, only])).rows;
   let count = 0;
   for (const { id } of late) {
     // Read again under lock: work may have arrived in the meantime.

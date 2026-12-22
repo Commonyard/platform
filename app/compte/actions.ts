@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { closeSession, deleteAccount, readName, rename } from '../../db/people.ts';
+import { removeAccessSoon } from '../keep-up.ts';
 import { allowed, clearCookie, database, readCookie } from '../server.ts';
 
 export type NameResult = { ok: boolean; name: string } | null;
@@ -27,6 +28,7 @@ export async function removeAccount(form: FormData): Promise<void> {
   const person = await allowed('delete_own_account', '/compte');
   if (form.get('confirmation') !== 'oui') redirect('/compte');
   await deleteAccount(await database(), person.id);
+  removeAccessSoon();
   await clearCookie('session');
   redirect('/');
 }

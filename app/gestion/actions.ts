@@ -10,6 +10,7 @@ import { answerWork, approve, findReview, readMessage } from '../../db/review.ts
 import { finishAccepting, type Accepted } from '../../worker/accept.ts';
 import { continueCreation } from '../../worker/create.ts';
 import { cleanPicture } from '../../worker/picture.ts';
+import { removeAccessSoon } from '../keep-up.ts';
 import { allowed, database, siteUrl } from '../server.ts';
 import { github as readGithub, organization } from '../settings.ts';
 import { t } from '../texts/fr.ts';
@@ -28,7 +29,7 @@ export async function acceptWork(form: FormData): Promise<void> {
       result = github ? await finishAccepting(db, github, id) : 'failed';
     } catch (error) {
       console.error('accepting:', (error as Error).message);
-      result = 'failed'; // the next round will finish
+      result = 'failed'; // the next look at GitHub will finish
     }
   }
   revalidatePath('/', 'layout');
@@ -107,7 +108,7 @@ export async function changePerson(form: FormData): Promise<void> {
   const [db, id] = [await database(), number(form.get('id'))];
   switch (form.get('action')) {
     case 'invite': await invitePerson(db, owner.id, id); break;
-    case 'block': await setBlocked(db, owner.id, id, true); break;
+    case 'block': await setBlocked(db, owner.id, id, true); removeAccessSoon(); break;
     case 'unblock': await setBlocked(db, owner.id, id, false); break;
   }
   revalidatePath('/', 'layout');
