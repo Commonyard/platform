@@ -1,0 +1,11 @@
+{
+  "lot": 3,
+  "author": "edgarbnt",
+  "floors": 5,
+  "wall": "#e3d3b8",
+  "shutters": "#6f8796",
+  "door": "#35485c",
+  "roof": "mansard",
+  "balconies": true,
+  "shop": { "name": "Librairie", "color": "#1f4d3a" }
+}
