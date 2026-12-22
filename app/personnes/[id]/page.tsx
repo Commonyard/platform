@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { findPerson } from '../../../db/reading.ts';
 import { When } from '../../parts/pieces.tsx';
+import { tint } from '../../parts/wall.tsx';
 import { database, visitor } from '../../server.ts';
 import { t } from '../../texts/fr.ts';
 
@@ -21,10 +22,11 @@ export default async function PersonPage({ params }: Props) {
   const isMe = (await visitor())?.id === person.id;
   return (
     <section className="wide narrow opening">
+      <span className={`face ${tint(person.id)}`} aria-hidden="true">{[...person.name][0]}</span>
       <h1 className="page">{person.name}</h1>
       <p className="lead">{t.person.work(person.work.length)}</p>
       {person.work.length === 0 && <p className="soft">{t.person.empty}</p>}
-      <ul className="tasks">
+      <ul className="rows">
         {person.work.map((work) => (
           <li key={`${work.slug}/${work.number}`}>
             <Link href={`/projets/${work.slug}/taches/${work.number}`}>

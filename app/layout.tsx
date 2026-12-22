@@ -7,7 +7,10 @@ import { demo, visitor } from './server.ts';
 import { t } from './texts/fr.ts';
 import './style.css';
 
-const font = localFont({ src: './fonts/instrument-sans-latin-wght-normal.woff2', weight: '400 700', display: 'swap', variable: '--font' });
+const font = localFont({
+  src: './fonts/instrument-sans-latin-standard-normal.woff2', weight: '400 700', display: 'swap', variable: '--font',
+  declarations: [{ prop: 'font-stretch', value: '75% 100%' }], // narrow for titles, normal for text
+});
 
 export const metadata: Metadata = { title: { default: t.title, template: `%s · ${t.title}` }, description: t.description };
 export const viewport: Viewport = { colorScheme: 'light dark' };
@@ -24,7 +27,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
           <Link className="logo" href="/"><Logo />{t.title}</Link>
           <nav aria-label="Principal">
             <Link href="/#projets">{t.nav.projects}</Link>
-            <Link className={person ? 'roomy' : undefined} href="/#comment">{t.nav.how}</Link>
+            <Link className="roomy" href="/#comment">{t.nav.how}</Link>
             {person
               ? <>{person.role === 'owner' && <Link href="/gestion">{t.nav.manage}</Link>}<Link href="/mes-taches">{t.nav.mine}</Link><Link className="me" href="/compte">{person.displayName}</Link></>
               : demo !== 'public' && <Link className="me" href="/connexion">{t.nav.signIn}</Link>}
@@ -33,8 +36,13 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <main id="contenu" tabIndex={-1}>{children}</main>
         <footer className="foot">
           <div className="wide">
-            <p>{t.footer.licence} <a href="https://github.com/Commonyard/platform">{t.footer.source}</a></p>
-            {demo && <p>{t.footer.demo}</p>}
+            <div><Link className="logo" href="/"><Logo />{t.title}</Link><p>{t.footer.about}</p></div>
+            <ul>
+              <li><Link href="/#projets">{t.nav.projects}</Link></li>
+              <li><Link href="/#comment">{t.nav.how}</Link></li>
+              <li><a href="https://github.com/Commonyard/platform">{t.footer.source}</a></li>
+            </ul>
+            <p>{t.footer.licence}{demo && <><br />{t.footer.demo}</>}</p>
           </div>
         </footer>
       </body>

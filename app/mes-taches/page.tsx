@@ -24,7 +24,7 @@ export default async function MyTasksPage() {
       {past.length > 0 && (
         <div className="after">
           <h2 className="less">{t.mine.pastTitle}</h2>
-          <ul className="tasks">
+          <ul className="rows">
             {past.map((p) => (
               <li key={p.id}>
                 <Link href={`/projets/${p.slug}/taches/${p.number}`}>
@@ -51,6 +51,7 @@ function OneWork({ work }: { work: MyWork }) {
         </div>
         {expiresAt && <TimeLeft until={expiresAt.getTime()} minutes={Math.ceil((expiresAt.getTime() - Date.now()) / 60_000)} />}
       </header>
+      <Path state={state} />
       {state === 'reserved' && <ToDo access={work.access} work={{ project: project.name, repository: project.repository, task, code: work.code }} />}
       {state === 'correction' && (
         <div className="fixing">
@@ -71,6 +72,16 @@ function OneWork({ work }: { work: MyWork }) {
         <form action={giveTaskBack}><button className="button" name="reservation" value={work.id}>{t.mine.giveBack}</button></form>
       </footer>
     </article>
+  );
+}
+
+/** Where the work is, from taking the task to joining the project. */
+function Path({ state }: { state: MyWork['state'] }) {
+  const at = state === 'reserved' ? 0 : state === 'review' ? 2 : 1;
+  return (
+    <ol className="way">
+      {t.mine.path.map((name, i) => <li key={name} className={i < at ? 'past' : i === at ? (state === 'correction' ? 'now wrong' : 'now') : undefined} aria-current={i === at ? 'step' : undefined}>{name}</li>)}
+    </ol>
   );
 }
 

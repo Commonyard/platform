@@ -1,5 +1,4 @@
-import type { Progress, ProjectSummary } from '../../db/reading.ts';
-import { t } from '../texts/fr.ts';
+import type { ProjectSummary } from '../../db/reading.ts';
 
 export const Logo = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -25,35 +24,6 @@ export function Cover({ project }: { project: Pick<ProjectSummary, 'id' | 'slug'
           fill={(project.id * 7 + i * 5) % 4 === 0 ? color(i % 4 + 1) : '#fff'} />
       ))}
     </svg>
-  );
-}
-
-/** One dot per task: finished in black, under way in blue, free in grey. */
-export function Dots({ progress: { total, accepted, active }, className = '' }: { progress: Progress; className?: string }) {
-  const shown = Math.min(total, 400);
-  const scale = total ? shown / total : 0;
-  const done = Math.round(accepted * scale);
-  const under = Math.round((accepted + active) * scale);
-  return (
-    <div className={`dots ${className}`} aria-hidden="true">
-      {Array.from({ length: shown }, (_, i) => <i key={i} className={i < done ? 'done' : i < under ? 'active' : undefined} />)}
-    </div>
-  );
-}
-
-/** What the three colours of the dots mean. */
-export const Legend = () => (
-  <ul className="legend small soft">
-    <li><i className="done" />{t.home.legend.done}</li><li><i className="active" />{t.home.legend.active}</li><li><i />{t.home.legend.free}</li>
-  </ul>
-);
-
-export function Bar({ progress: { accepted, total } }: { progress: Progress }) {
-  return (
-    <>
-      <div className="bar" aria-hidden="true"><i style={{ width: `${total ? (accepted / total) * 100 : 0}%` }} /></div>
-      <p className="small soft">{t.project.progress(accepted, total)}</p>
-    </>
   );
 }
 

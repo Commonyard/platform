@@ -10,7 +10,7 @@ export default async function PeoplePage() {
   return (
     <>
       <p className="lead">{t.manage.peopleHelp}</p>
-      <ul className="tasks people">
+      <ul className="rows people">
         {people.map((p) => (
           <li key={p.id} className="row">
             <div>

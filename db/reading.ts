@@ -100,3 +100,25 @@ export const myPast = async (sql: Sql, personId: number, limit = 10) =>
      from reservations r join tasks t on t.id = r.task_id join projects p on p.id = t.project_id
      left join contributions c on c.reservation_id = r.id
      where r.person_id = $1 and r.ended_at is not null order by r.ended_at desc, r.id desc limit $2`, [personId, limit])).rows;
+
+export type Brick = TaskSummary & { id: number; slug: string; project: string; person: Holder | null };
+
+/** Tasks drawn as bricks: finished first, then under way, then free. */
+export async function bricks(sql: Sql, projectId: number | null = null, limit = 400): Promise<Brick[]> {
+  const { rows } = await sql.query<Omit<Brick, 'person'> & { personId: number | null; name: string | null }>(
+    `select t.id, t.number, t.title, s.state, p.slug, p.name as project, h.id as "personId", h.display_name as name
+     from tasks t join task_states s on s.task_id = t.id join projects p on p.id = t.project_id
+     left join reservations r on r.id = s.reservation_id left join people h on h.id = r.person_id
+     where p.state = 'open' and ($1::bigint is null or p.id = $1)
+     order by case s.state when 'accepted' then 0 when 'free' then 2 else 1 end, r.ended_at, t.id limit $2`, [projectId, limit]);
+  return rows.map(({ personId, name, ...task }) => ({ ...task, person: personId === null ? null : { id: personId, name: name! } }));
+}
+
+/** A few of each kind for the home page: the latest finished, those under way, and some free ones. */
+export function sampleOf(all: Brick[], size: number): Brick[] {
+  const kind = (test: (b: Brick) => boolean) => all.filter(test);
+  const free = kind((b) => b.state === 'free').slice(0, Math.ceil(size / 3));
+  const active = kind((b) => b.state !== 'free' && b.state !== 'accepted').slice(0, Math.ceil(size / 6));
+  const done = kind((b) => b.state === 'accepted').slice(-(size - free.length - active.length));
+  return [...done, ...active, ...free];
+}

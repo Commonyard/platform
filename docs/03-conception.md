@@ -6,8 +6,8 @@ La base de données est décrite dans [`db/migrations/`](../db/migrations/). Ce 
 
 | Adresse | Qui | Contenu |
 | --- | --- | --- |
-| `/` | Tous | Ce qu'est Commonyard, en une image et une phrase. Les projets en cours. |
-| `/projets/:projet` | Tous | Le but, l'avancement, les tâches libres, les dernières contributions acceptées. |
+| `/` | Tous | Ce qu'est Commonyard, en une phrase et un mur de tâches. Un essai à faire soi-même, sans compte. Les projets, les questions. |
+| `/projets/:projet` | Tous | Le but, le mur des tâches avec le nom de ceux qui les ont faites, et la liste des tâches avec un filtre et une recherche. |
 | `/projets/:projet/taches/:numero` | Tous | La consigne, l'état, et le bouton « Réserver ». |
 | `/mes-taches` | Contributeur | Ses tâches en cours : temps restant, consigne complète, bouton pour ouvrir Claude, résultat des contrôles. |
 | `/personnes/:numero` | Tous | Le nom choisi et ce que la personne a construit. |
@@ -20,6 +20,12 @@ La base de données est décrite dans [`db/migrations/`](../db/migrations/). Ce 
 Le site commence en français. Tous les textes sont rangés dans `app/texts/`, pour pouvoir le traduire.
 
 Sans base de données configurée, sur l'ordinateur d'un développeur, le site s'ouvre avec des projets et des personnes inventés.
+
+### L'apparence
+
+Une tâche est toujours dessinée comme une brique. En couleur avec un nom, elle est faite. Rayée, quelqu'un y travaille. En pointillés, elle est à prendre. Une personne garde la même couleur partout.
+
+Le bleu sert aux boutons principaux et à ce qui est en cours. Le site suit le mode clair ou sombre de l'appareil, et ne bouge pas chez les personnes qui ont demandé moins d'animations.
 
 ## La vie d'une réservation
 

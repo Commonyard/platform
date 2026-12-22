@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { findProject, latestAccepted, listTasks } from '../../../db/reading.ts';
-import { Cover, Dots, Legend, When } from '../../parts/pieces.tsx';
+import { bricks, findProject } from '../../../db/reading.ts';
+import { Cover } from '../../parts/pieces.tsx';
+import { TaskList } from '../../parts/task-list.tsx';
+import { Wall } from '../../parts/wall.tsx';
 import { database } from '../../server.ts';
 import { t } from '../../texts/fr.ts';
 
@@ -17,10 +18,7 @@ export default async function ProjectPage({ params }: Props) {
   const db = await database();
   const project = await findProject(db, (await params).slug);
   if (!project) notFound();
-  const [tasks, latest] = await Promise.all([listTasks(db, project.id), latestAccepted(db, project.id)]);
-  const free = tasks.filter((task) => task.state === 'free');
-  const active = tasks.filter((task) => task.state !== 'free' && task.state !== 'accepted');
-  const address = (number: number) => `/projets/${project.slug}/taches/${number}`;
+  const tasks = await bricks(db, project.id, 5000);
   return (
     <>
       <section className="wide split">
@@ -32,47 +30,11 @@ export default async function ProjectPage({ params }: Props) {
         </div>
         <Cover project={project} />
       </section>
-      <section className="wide">
-        <dl className="figures">
-          {(['accepted', 'active', 'free'] as const).map((key) => (
-            <div key={key}><dt>{t.project.figures[key][project[key] > 1 ? 1 : 0]}</dt><dd>{project[key]}</dd></div>
-          ))}
-        </dl>
-        <Dots progress={project} className="row" />
-        <Legend />
+      <section className="ground">
+        <p className="wide caption"><b>{t.project.progress(project.accepted, project.total)}</b>, {t.project.free(project.free)}</p>
+        <Wall bricks={tasks.length > 60 ? [...tasks.filter((b) => b.state !== 'free').slice(-45), ...tasks.filter((b) => b.state === 'free').slice(0, 15)] : tasks} label={t.project.all} />
       </section>
-      <section className="wide space two top-aligned" id="taches">
-        <div>
-          <h2>{t.project.freeTitle}</h2>
-          {free.length === 0 && <p className="lead">{t.project.noFree}</p>}
-          <ul className="tasks">
-            {free.map((task) => <li key={task.number}><Link href={address(task.number)}><span className="soft">{task.number}</span><b>{task.title}</b></Link></li>)}
-          </ul>
-        </div>
-        <div>
-          {active.length > 0 && (
-            <div className="panel">
-              <h2 className="less">{t.project.activeTitle}</h2>
-              <ul className="tasks">
-                {active.map((task) => <li key={task.number}><Link href={address(task.number)}><b>{task.title}</b><span className="tag active">{t.task.states[task.state]}</span></Link></li>)}
-              </ul>
-            </div>
-          )}
-          <div className="panel">
-            <h2 className="less">{t.project.latestTitle}</h2>
-            {latest.length === 0 && <p className="soft">{t.project.noLatest}</p>}
-            <ul className="tasks">
-              {latest.map((work) => (
-                <li key={work.number}>
-                  <div><b>{work.title}</b><span className="small soft">{t.project.by} <PersonLink {...work.person} />, <When at={work.at} /></span></div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <section className="wide space" id="taches"><h2>{t.project.all}</h2><TaskList tasks={tasks} /></section>
     </>
   );
 }
-
-const PersonLink = ({ id, name }: { id: number; name: string }) => <Link className="text" href={`/personnes/${id}`}>{name}</Link>;
