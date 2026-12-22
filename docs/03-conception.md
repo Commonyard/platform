@@ -1,6 +1,6 @@
 # 3. Conception détaillée de la première version
 
-La base de données est décrite dans [`schema.sql`](schema.sql). Ce document explique le reste.
+La base de données est décrite dans [`001_first_version.sql`](../db/migrations/001_first_version.sql). Ce document explique le reste.
 
 ## Les écrans
 
@@ -122,7 +122,7 @@ Les deux règles ont été essayées sur le vrai GitHub le 22 décembre 2026 :
 | N° | Partie | On vérifie | Besoins |
 | --- | --- | --- | --- |
 | U01 | États | Chaque ligne du tableau, et le refus de tous les autres passages | B10, B11, B12, B21 |
-| U02 | Base | Les règles de `schema.sql` : une tâche, une personne, projet non vérifié, journal | B02, B10, B12 |
+| U02 | Base | Les règles de la base : une tâche, une personne, projet non vérifié, journal | B02, B10, B12 |
 | U03 | Code de réservation | Format, absence de caractères ambigus, lecture dans une description | B16, B17 |
 | U04 | Reconnaissance | Mauvais auteur, mauvais dépôt, mauvaise branche, code terminé, deux codes | B17 |
 | U05 | Consigne | Texte exact, accents, symboles, longueur maximale, lien | B13, B14 |
