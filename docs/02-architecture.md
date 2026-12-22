@@ -75,7 +75,9 @@ Le code n'est pas un secret : il ne sert à rien sans le bon compte GitHub. Peu 
 
 ## Créer un projet
 
-1. Enregistrer le projet dans la base de données.
+Avant tout ça, le projet est une proposition, gardée seulement dans la base de données.
+
+1. Le responsable lance la proposition.
 2. Créer le dépôt.
 3. Y déposer les fichiers du modèle.
 4. Protéger `main`.
@@ -95,6 +97,7 @@ Une personne invitée peut être imprudente, et un compte peut être volé. On p
 | Une personne invitée lance ses propres automatismes | Possible, car elle peut écrire dans le dépôt. Elle n'atteint ni `main` ni la clé de l'application. C'est pourquoi la voie A reste réservée aux personnes invitées. |
 | Changer le code après la relecture | La fusion porte sur la version exacte qui a été relue. |
 | Consigne piégée qui trompe le Claude de quelqu'un | Seul le responsable écrit les consignes. Elles sont affichées en entier avant le lancement. |
+| Présentation de projet piégée | Elle entre dans le dépôt, donc tous les Claude la lisent. Le responsable la lit avant de lancer. Si elle change pendant ce temps, le lancement est refusé. |
 | Texte piégé dans un nom ou un titre | Affiché comme du texte, jamais comme du code. |
 | Image ou démonstration dangereuse | Le site n'affiche que des images qu'il a réenregistrées lui-même. Il n'héberge pas le code des projets. |
 | Faux message envoyé à la place de GitHub | Chaque message est signé avec un secret partagé. Même un vrai message ne donne que le numéro du dépôt : le site va lire lui-même ce qui s'est passé. |

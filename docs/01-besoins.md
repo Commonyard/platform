@@ -9,11 +9,12 @@ La première version est réussie si le projet Paris 3D est créé depuis le sit
 ## Les personnes
 
 - **Visiteur** : regarde les projets. Pas de compte.
-- **Contributeur** : prend une tâche et la fait faire par son Claude. Il a un compte GitHub et un Claude payant.
-- **Responsable** : crée les projets et accepte ou refuse le travail. Dans cette version, c'est Edgar seul.
+- **Contributeur** : prend une tâche et la fait faire par son Claude. Il peut aussi proposer un projet. Il a un compte GitHub et un Claude payant.
+- **Responsable** : lance les projets et accepte ou refuse le travail. Dans cette version, c'est Edgar seul.
 
 ## Les mots
 
+- **Proposition** : une idée de projet et sa présentation. Elle n'a pas de dépôt.
 - **Projet** : un logiciel en construction. Il a son propre dépôt GitHub.
 - **Tâche** : un petit morceau à faire en une fois. Pour Paris, par exemple une rue.
 - **Réservation** : une tâche mise de côté pour une personne, pendant un temps limité.
@@ -27,10 +28,11 @@ Chaque besoin a un test. Le besoin est rempli quand son test réussit.
 
 | N° | Besoin | Test |
 | --- | --- | --- |
-| B01 | Le responsable crée un projet en donnant un nom, un but, une image et des règles. Le site crée le dépôt GitHub public, sous licence AGPL. | Remplir le formulaire. Le dépôt existe, avec la licence, un README, les règles pour les IA et les contrôles. |
+| B30 | Une personne invitée propose un projet : un nom et une phrase, puis elle le cadre dans son propre Claude et colle la présentation sur le site. Tout le monde peut la lire. Aucun dépôt n'est créé. | Proposer un projet, le cadrer, le publier : on le lit en navigation privée, et rien n'existe chez GitHub. |
+| B01 | Le responsable lance un projet proposé, après avoir lu sa présentation. Le site crée le dépôt GitHub public, sous licence AGPL, avec la présentation dedans. | Lancer une proposition. Le dépôt existe, avec la licence, un README, les règles pour les IA et les contrôles. |
 | B02 | Le dépôt créé est protégé dès le départ. | Essayer d'envoyer du code directement sur `main` avec un compte contributeur : c'est refusé. |
 | B03 | Si la création échoue en route, le responsable voit où ça a bloqué et peut reprendre. | Couper l'accès à GitHub pendant la création, le rétablir, reprendre : un seul dépôt existe et il est complet. |
-| B04 | Seul le responsable peut créer un projet. | Avec un compte contributeur, le formulaire et son adresse directe sont refusés. |
+| B04 | Seul le responsable peut lancer un projet. | Avec un compte contributeur, le bouton n'apparaît pas et l'action directe est refusée. |
 | B05 | Un deuxième projet, sans rapport avec Paris, se crée sans changer le code du site. | Créer un petit projet différent et y faire accepter une contribution. |
 
 ### Montrer les tâches
@@ -84,7 +86,7 @@ Chaque besoin a un test. Le besoin est rempli quand son test réussit.
 
 ## Ce qu'on ne fait pas encore
 
-- les votes et les projets proposés par le public ;
+- les votes sur les projets proposés ;
 - les niveaux de confiance ;
 - les IA qui découpent, répartissent ou relisent ;
 - le travail lancé tout seul la nuit ;

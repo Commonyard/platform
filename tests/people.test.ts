@@ -5,6 +5,7 @@ import { closeSession, deleteAccount, openSession, readName, readSession, rename
 import { invitePerson } from '../db/manage.ts';
 import { findPerson, findProject, findTask, latestAccepted, listProjects, listTasks } from '../db/reading.ts';
 import { applyEvent, reserve } from '../db/reservations.ts';
+import { findProposal, listProposals } from '../db/proposals.ts';
 import { addSamples, SAMPLE_PEOPLE } from '../db/samples.ts';
 import { emptyDatabase, project } from './helpers.ts';
 
@@ -101,6 +102,8 @@ test('the sample projects follow the same rules as real ones', async () => {
     await addSamples(samples);
     const projects = await listProjects(samples);
     assert.equal(projects.length, 3);
+    const [proposal, ...others] = await listProposals(samples);
+    assert.ok(proposal && others.length === 0 && (await findProposal(samples, proposal.slug))?.doc);
     for (const p of projects) {
       assert.ok(p.hasCover && p.accepted > 0 && p.active > 0 && p.free > 0);
       assert.equal(p.accepted + p.active + p.free, p.total);

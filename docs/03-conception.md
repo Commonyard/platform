@@ -8,13 +8,16 @@ La base de données est décrite dans [`db/migrations/`](../db/migrations/). Ce 
 | --- | --- | --- |
 | `/` | Tous | Ce qu'est Commonyard, en deux phrases. Les projets. Rien d'autre. |
 | `/comment-participer` | Tous | Les quatre étapes, puis les questions. |
+| `/proposer` | Personne invitée | Un nom, une phrase, une image. Et ses propositions. |
+| `/projets/:projet/cadrer` | Auteur, responsable | Ouvrir Claude pour cadrer, coller la présentation, la publier. |
+| `/projets/:projet`, proposé | Tous | La présentation. Le responsable y lance le projet. |
 | `/projets/:projet` | Tous | Le but, l'avancement, et la liste des tâches avec un filtre et une recherche. |
 | `/projets/:projet/taches/:numero` | Tous | La consigne, l'état, et le bouton « Réserver ». |
 | `/mes-taches` | Contributeur | Ses tâches en cours : temps restant, consigne complète, bouton pour ouvrir Claude, résultat des contrôles. |
 | `/personnes/:numero` | Tous | Le nom choisi et ce que la personne a construit. |
 | `/compte` | Contributeur | Changer de nom, supprimer son compte. |
 | `/gestion` | Responsable | Contributions à relire, projets, personnes. |
-| `/gestion/projets/nouveau` | Responsable | Formulaire de création, puis avancement étape par étape. |
+| `/gestion/projets/:projet` | Responsable | La création étape par étape, puis les tâches. |
 | `/gestion/contributions/:id` | Responsable | Image, consigne, lien vers le code, et les trois décisions. |
 | `/gestion/personnes` | Responsable | Inviter, bloquer, débloquer. |
 
@@ -95,11 +98,26 @@ Une seule pull request compte par réservation : la première. La fermer rend la
 
 Si le site s'arrête entre 4 et 5, le regard suivant voit que la pull request est fusionnée et termine le travail. Si GitHub refuse la fusion, la contribution revient en relecture avec l'explication.
 
+## Proposer un projet
+
+| État | Qui le voit | Ce qui existe |
+| --- | --- | --- |
+| `draft` | Son auteur et le responsable | Un nom, une phrase, peut-être une présentation |
+| `proposed` | Tout le monde | La présentation complète |
+| `creating` | Le responsable | Le dépôt se crée |
+| `open` | Tout le monde | Le projet et ses tâches |
+
+Le cadrage se fait dans une conversation ordinaire de Claude, chez l'auteur. Le site ouvre `https://claude.ai/new?q=` avec un court texte et l'idée de l'auteur. Claude pose ses questions, puis écrit la présentation. L'auteur la colle sur le site : une conversation ordinaire ne peut rien nous envoyer, et il relit ainsi ce qu'il publie.
+
+La présentation est en Markdown simple, 12 000 caractères au plus. Le site la dessine lui-même, comme du texte. Au lancement, elle devient le début de `PROJECT.md`.
+
+Une personne garde cinq propositions au plus. Celles d'une personne bloquée redeviennent des brouillons.
+
 ## Créer un projet
 
 | Étape | Action | En cas de reprise |
 | --- | --- | --- |
-| `saved` | Enregistrer le formulaire | |
+| `saved` | Le responsable lance la proposition | |
 | `repo` | Créer le dépôt | S'il existe déjà avec la marque de ce projet, le reprendre. Sinon, arrêter : le nom est pris. |
 | `files` | Déposer le modèle | Comparer et n'ajouter que ce qui manque |
 | `protected` | Poser les deux règles sur `main` | Remplacer les règles du même nom |
@@ -119,14 +137,14 @@ On dit à Claude ce qu'il ne peut pas deviner, et rien de plus. Il sait déjà c
 | Où | Contenu | Pour qui |
 | --- | --- | --- |
 | `CLAUDE.md` du projet | Le but, et cinq choses à savoir | Tout le monde. Claude le lit tout seul. |
-| `PROJECT.md` du projet | Comment c'est rangé, comment le lancer, à quoi ressemble un bon morceau. Écrit par le créateur avec son Claude. | Tout le monde |
-| `core/roles.ts` | Un court texte pour trouver des tâches, un autre pour donner un avis sur un travail | Le responsable, avec deux boutons dans la gestion. Un contributeur ne les voit jamais. |
+| `PROJECT.md` du projet | La présentation, puis comment c'est rangé, comment le lancer, à quoi ressemble un bon morceau. Écrit par le créateur avec son Claude. | Tout le monde |
+| `core/roles.ts` | Un court texte pour cadrer une idée, un pour trouver des tâches, un pour donner un avis sur un travail | Le premier pour l'auteur d'une proposition, les autres pour le responsable |
 
 Un projet neuf n'est pas prêt : son `PROJECT.md` dit à Claude de s'arrêter. La page de gestion propose donc une première tâche déjà écrite, « Préparer le projet », que le responsable prend lui-même.
 
 Pour cela, le responsable du site peut modifier `CLAUDE.md`, `PROJECT.md`, `.claude/` et `checks/` en faisant une tâche. Ces changements sont signalés à la relecture. Les contributeurs ne le peuvent pas, et personne ne peut modifier `.github/` de cette façon.
 
-Les fichiers de départ sont dans `project-template/`. Seuls les documents sont remplis avec ce qui est écrit dans le formulaire, jamais les programmes.
+Les fichiers de départ sont dans `project-template/`. Seuls les documents sont remplis avec ce que l'auteur a écrit, jamais les programmes.
 
 ## Accès au dépôt
 
@@ -169,6 +187,7 @@ Les fichiers de départ sont dans `project-template/`. Seuls les documents sont 
 | U10 | Image | Trop lourde, trop grande, faux format, image piégée | B20 |
 | U11 | Création | Reprise à chaque étape, nom déjà pris | B01, B03, B05 |
 | U12 | Textes | Un nom contenant du code s'affiche comme du texte | B09, B23, B24 |
+| U14 | Présentation | Nettoyage, longueur, liens dangereux, texte étrange | B30 |
 | U13 | Suppression du compte | Plus de nom ni de compte GitHub dans la base, travail gardé | B25 |
 
 B06, B08, B15, B26 et B27 se vérifient aux niveaux au-dessus.

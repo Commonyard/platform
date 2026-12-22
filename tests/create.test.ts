@@ -9,7 +9,8 @@ import { readProject, slugOf } from '../core/project.ts';
 import { readTasks } from '../core/tasks.ts';
 import { t } from '../app/texts/fr.ts';
 import type { Database } from '../db/database.ts';
-import { findManaged, invitePerson, listPeople, saveProject, setBlocked, setRunning } from '../db/manage.ts';
+import { findManaged, invitePerson, listPeople, setBlocked, setRunning } from '../db/manage.ts';
+import { launch, findProposal, propose, showProposal, writeProposal } from '../db/proposals.ts';
 import { findProject, myPast, myWork } from '../db/reading.ts';
 import { reserve } from '../db/reservations.ts';
 import { PretendGithub } from '../github/pretend.ts';
@@ -20,15 +21,23 @@ import { emptyDatabase, person, project } from './helpers.ts';
 let db: Database;
 let github: PretendGithub;
 let owner: number;
-before(async () => { db = await emptyDatabase(); owner = await person(db, 'Responsable'); });
+before(async () => {
+  db = await emptyDatabase();
+  owner = await person(db, 'Responsable');
+  await db.query(`update people set role = 'owner' where id = $1`, [owner]);
+});
 after(() => db.close());
 beforeEach(() => { github = new PretendGithub(); });
 
 let n = 0;
 async function saved() {
   const slug = `nouveau-${++n}`;
-  assert.equal(await saveProject(db, owner, { name: 'Nouveau', slug, purpose: 'Pour essayer.', rules: '- Reste simple.' }, null), true);
-  const id = (await findManaged(db, slug))!.id;
+  const boss = { id: owner, role: 'owner' as const };
+  assert.deepEqual(await propose(db, owner, { name: 'Nouveau', slug, purpose: 'Pour essayer.' }, null), { ok: true });
+  const { id } = (await findProposal(db, slug))!;
+  assert.ok(await writeProposal(db, boss, id, 'Pour essayer.', '# Nouveau\n\n## Le but\n\nRester simple.'));
+  assert.ok(await showProposal(db, boss, id, true));
+  assert.ok(await launch(db, owner, id, (await findProposal(db, slug))!.version));
   return { id, slug, repo: `Commonyard/${slug}`, go: () => continueCreation(db, github, id, 'Commonyard', 'https://site.example/') };
 }
 
@@ -39,7 +48,7 @@ test('U11 I01 a new project is created, protected, then opened', async () => {
   assert.ok(await findProject(db, slug));
   const { files, checks } = github.repos.get(repo)!;
   assert.deepEqual([...files.keys()].sort(), ['.github/workflows/check.yml', '.gitignore', 'CLAUDE.md', 'PROJECT.md', 'README.md', 'checks/run.mjs']);
-  assert.match(files.get('CLAUDE.md')!, /- Reste simple\.\n$/);
+  assert.match(files.get('PROJECT.md')!, /^# Nouveau\n\n## Le but\n\nRester simple\.\n\n## Not ready yet\n/);
   assert.match(files.get('README.md')!, new RegExp(`https://site.example/projets/${slug}\\)`));
   assert.ok(![...files.values()].some((text) => /\{\{\w+\}\}/.test(text)));
   assert.deepEqual(checks, ['check']);
@@ -68,11 +77,11 @@ test('a repository that belongs to something else is left alone', async () => {
   assert.deepEqual(await go(), { ok: false, why: 'taken' });
   assert.equal(github.repos.get(repo)!.files.size, 0);
   assert.equal((await findManaged(db, slug))?.state, 'creating');
-  assert.equal(await saveProject(db, owner, { name: 'Copie', slug, purpose: 'x', rules: '' }, null), false);
+  assert.deepEqual(await propose(db, owner, { name: 'Copie', slug, purpose: 'x' }, null), { ok: false, why: 'taken' });
 });
 
 test('what is written in the form never reaches a program', async () => {
-  const files = await startingFiles({ name: '{{rules}} $& `x`', slug: 'x', purpose: '${{ secrets.X }}', rules: '{{name}}' }, 'https://s.example');
+  const files = await startingFiles({ name: '{{doc}} $& `x`', slug: 'x', purpose: '${{ secrets.X }}', doc: '{{name}}' }, 'https://s.example');
   for (const { path, text } of files) if (!path.endsWith('.md')) assert.ok(!text.includes('secrets') && !text.includes('`x`'), path);
   // Every file that judges the work is protected.
   assert.deepEqual(files.map((f) => f.path).filter((p) => !protectedChanges(files).includes(p)), ['README.md', '.gitignore']);
@@ -87,8 +96,8 @@ test('project names', () => {
   assert.equal(slugOf("Paris en 3D : l'été !"), 'paris-en-3d-l-ete');
   assert.equal(slugOf('日本'), '');
   assert.ok(!slugOf(`${'a'.repeat(59)} b`).endsWith('-'));
-  assert.equal(readProject({ name: 'Un', slug: '', purpose: 'Deux', rules: null }).ok, true);
-  assert.deepEqual(readProject({ name: '', slug: '', purpose: '', rules: 'x'.repeat(5001) }), { ok: false, problems: ['name', 'slug', 'purpose', 'rules'] });
+  assert.deepEqual(readProject({ name: ' Un  été ', purpose: ' Deux\nlignes ' }), { ok: true, project: { name: 'Un été', slug: 'un-ete', purpose: 'Deux lignes' } });
+  assert.deepEqual(readProject({ name: '日本', purpose: 'x'.repeat(301) }), { ok: false, problems: ['name', 'purpose'] });
 });
 
 test('people are invited, get access when they take a task, and lose it when blocked', async () => {
