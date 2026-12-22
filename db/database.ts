@@ -1,4 +1,5 @@
 import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import pg from 'pg';
 
 export type Rows<T> = { rows: T[] };
@@ -49,7 +50,8 @@ export function connect(connectionString: string): Database {
   };
 }
 
-const folder = new URL('./migrations/', import.meta.url);
+// The site, its tests and its tools all start from the root of the project.
+const folder = join(process.cwd(), 'db', 'migrations');
 
 /** Brings the database up to date: all missing files run in order, or none. Returns the files that ran. */
 export async function migrate(db: Database): Promise<string[]> {
@@ -60,7 +62,7 @@ export async function migrate(db: Database): Promise<string[]> {
     const done = new Set((await sql.query<{ name: string }>('select name from migrations')).rows.map((r) => r.name));
     const ran = names.filter((name) => !done.has(name));
     for (const name of ran) {
-      await sql.script(await readFile(new URL(name, folder), 'utf8'));
+      await sql.script(await readFile(join(folder, name), 'utf8'));
       await sql.query('insert into migrations (name) values ($1)', [name]);
     }
     return ran;

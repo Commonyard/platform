@@ -123,5 +123,6 @@ test('I05 one person clicks everywhere at once: one task', { skip: !server }, as
 
 test('two servers starting together prepare the database once', { skip: !server }, async () => {
   const ran = await startTwice();
-  assert.deepEqual(ran.map((r) => r.length).sort(), [0, 1]);
+  assert.equal(ran.filter((files) => files.length > 0).length, 1);
+  assert.equal(new Set(ran.flat()).size, ran.flat().length);
 });

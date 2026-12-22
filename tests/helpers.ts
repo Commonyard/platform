@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { PGlite } from '@electric-sql/pglite';
 import { connect, migrate, type Database, type Sql } from '../db/database.ts';
+import { local } from '../db/local.ts';
 
 /** With TEST_DATABASE_URL, tests use a real server. Without it, a small PostgreSQL inside Node.js. */
 export const server = process.env.TEST_DATABASE_URL;
@@ -16,19 +16,6 @@ async function onServer(url: string): Promise<Database & { url: string }> {
   return { ...db, url: own.href, close: async () => { await db.close(); await admin.script(`drop database ${name}`); await admin.close(); } };
 }
 
-async function inside(): Promise<Database> {
-  const lite = new PGlite();
-  const on = (q: Pick<PGlite, 'query' | 'exec'>): Sql => ({
-    query: async <T>(text: string, values?: unknown[]) => ({ rows: (await q.query<T>(text, values)).rows }),
-    script: async (text) => { await q.exec(text); },
-  });
-  return {
-    ...on(lite),
-    transaction: (work) => lite.transaction((tx) => work(on(tx))) as never,
-    close: () => lite.close(),
-  };
-}
-
 /** Two servers starting together on the same new database. */
 export async function startTwice(): Promise<string[][]> {
   const db = await onServer(server!);
@@ -42,7 +29,7 @@ export async function startTwice(): Promise<string[][]> {
 }
 
 export async function emptyDatabase(): Promise<Database> {
-  const db = await (server ? onServer(server) : inside());
+  const db = await (server ? onServer(server) : local());
   await migrate(db);
   return db;
 }

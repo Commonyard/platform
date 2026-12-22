@@ -8,11 +8,22 @@ The first real project will be a 3D Paris that anyone can visit, where each pers
 
 ## Where we are
 
-This has only just started. The [plan](docs/README.md) is written (in French for now), and we are building the rules and the database. There is no site yet.
+This has only just started. The [plan](docs/README.md) is written (in French for now), and the site is being built. You can look at projects and sign in, but not take a task yet.
 
 In parallel, we are testing the one thing everything else depends on: can someone who has never seen this repository click a link, let their Claude do a small task, and have the result come back here?
 
 That test is in [`test-street`](test-street/README.md). You can try it.
+
+## Try the site on your computer
+
+You need Node.js 22.18 or later. Nothing else to install or configure.
+
+```
+npm ci
+npm run dev
+```
+
+Then open http://localhost:3000. The projects and people are invented, and everything is forgotten when you stop it.
 
 ## Planned for the first version
 
