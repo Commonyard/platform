@@ -3,7 +3,7 @@ import type { Database, Sql } from './database.ts';
 import { applyEvent, note } from './reservations.ts';
 
 export type ToReview = { id: number; title: string; number: number; slug: string; project: string; person: string; since: Date; hasPicture: boolean };
-export type Review = Omit<ToReview, 'since'> & { brief: string; personId: number; repository: string; pullNumber: number; sha: string; accepting: boolean };
+export type Review = Omit<ToReview, 'since'> & { brief: string; personId: number; repository: string; pullNumber: number; sha: string; accepting: boolean; rules: string[] };
 export type Outcome = 'done' | 'changed' | 'gone';
 
 const JOINS = `from contributions c join reservations r on r.id = c.reservation_id join tasks t on t.id = r.task_id
@@ -18,7 +18,7 @@ export const listToReview = async (sql: Sql) =>
 export const findReview = async (sql: Sql, id: number) =>
   (await sql.query<Review>(
     `select ${COLUMNS}, t.brief, h.id as "personId", p.repo_name as repository, c.pull_number as "pullNumber", c.head_sha as sha,
-            c.approved_sha is not null as accepting
+            c.approved_sha is not null as accepting, array(select x ->> 'name' from jsonb_array_elements(c.problems) x) as rules
      ${JOINS} and r.id = $1`, [id])).rows[0] ?? null;
 
 export const reviewPicture = async (sql: Sql, id: number) =>

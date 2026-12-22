@@ -32,7 +32,7 @@ export default async function ManageProjectPage({ params, searchParams }: Props)
             {project.state === 'open' && <Link className="button" href={`/projets/${project.slug}`}>{t.manage.seePage}</Link>}
             {!demo && <a className="button" href={`https://github.com/${project.repository}`} target="_blank" rel="noopener">{t.manage.seeRepo}</a>}
           </div>
-          <TasksForm project={project.slug} />
+          <TasksForm project={project.slug} isNew={project.tasks === 0} />
           <form action={runProject} className="panel above">
             <input type="hidden" name="id" value={project.id} />
             {project.state === 'open'

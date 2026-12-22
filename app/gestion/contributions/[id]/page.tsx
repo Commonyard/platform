@@ -30,7 +30,8 @@ export default async function ReviewPage({ params, searchParams }: Props) {
           <p className="soft">{work.project}</p>
           <h2>{work.title}</h2>
           <p className="lead">{t.manage.from(work.person)}</p>
-          <p className="message">{t.manage.checksOk}</p>
+          <p className="message">{work.rules.length ? t.manage.rulesChange : t.manage.checksOk}</p>
+          {work.rules.length > 0 && <ul className="points">{work.rules.map((path) => <li key={path}>{path}</li>)}</ul>}
           {!demo && <p className="above-small"><a className="text" href={`https://github.com/${work.repository}/pull/${work.pullNumber}/files`} target="_blank" rel="noopener">{t.manage.seeCode}</a></p>}
           {work.accepting ? <p className="message">{t.manage.accepting}</p> : (
             <>

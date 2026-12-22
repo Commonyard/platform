@@ -10,6 +10,7 @@ import { updateMembers } from './members.ts';
 import { cleanPicture } from './picture.ts';
 
 type Project = { id: number; repo_name: string; repo_id: number; required_checks: string[]; synced_at: Date | null };
+type Waiting = { reservation_id: number; pull_number: number; head_sha: string; by_owner: boolean };
 type Known = { reservation_id: number; head_sha: string; status: string };
 
 const OVERLAP = 5 * 60 * 1000; // our clock and GitHub's may differ a little
@@ -36,9 +37,9 @@ async function followProject(db: Database, github: Github, project: Project, now
   // Oldest first, as things happened.
   for (const pull of (await github.pullsSince(project.repo_name, since)).reverse()) await followPull(db, project, pull, now);
 
-  const { rows: waiting } = await db.query<{ reservation_id: number; pull_number: number; head_sha: string }>(
-    `select c.reservation_id, c.pull_number, c.head_sha
-     from contributions c join reservations r on r.id = c.reservation_id join tasks t on t.id = r.task_id
+  const { rows: waiting } = await db.query<Waiting>(
+    `select c.reservation_id, c.pull_number, c.head_sha, h.role = 'owner' as by_owner
+     from contributions c join reservations r on r.id = c.reservation_id join tasks t on t.id = r.task_id join people h on h.id = r.person_id
      where t.project_id = $1 and r.ended_at is null and r.status = 'checking' order by r.id`, [project.id]);
   for (const work of waiting) await judge(db, github, project, work, now);
 
@@ -98,17 +99,18 @@ async function followPull(db: Database, project: Project, pull: RemotePull, now:
   });
 }
 
-async function judge(
-  db: Database, github: Github, project: Project, work: { reservation_id: number; pull_number: number; head_sha: string }, now: Date,
-) {
+async function judge(db: Database, github: Github, project: Project, work: Waiting, now: Date) {
   const files = await github.changedFiles(project.repo_name, work.pull_number);
+  const list = (paths: string[]) => paths.map((path): Problem => ({ kind: 'protected', name: path }));
   const problems: Problem[] = files
-    ? protectedChanges(files).map((path) => ({ kind: 'protected', name: path }))
+    ? list(protectedChanges(files, work.by_owner))
     : [{ kind: 'too_big' }];
   const result = verdict(project.required_checks, await github.checkRuns(project.repo_name, work.head_sha));
   if (result.state === 'failed') problems.push(...result.names.map((name) => ({ kind: 'check', name }) as const));
   if (!problems.length && result.state === 'waiting') return;
 
+  // Allowed for the person in charge, but whoever reviews must know that the rules change.
+  const kept = problems.length ? problems : list(protectedChanges(files ?? []));
   const preview = problems.length ? null : await takePicture(github, project.repo_name, work.head_sha);
 
   await db.transaction(async (sql) => {
@@ -116,7 +118,7 @@ async function judge(
     const same = (await sql.query(
       `update contributions c set problems = $3, updated_at = $4, preview = $5, preview_sha = case when $5::bytea is null then null else c.head_sha end from reservations r
        where c.reservation_id = $1 and c.head_sha = $2 and r.id = c.reservation_id and r.ended_at is null and r.status = 'checking'
-       returning c.reservation_id`, [work.reservation_id, work.head_sha, JSON.stringify(problems.slice(0, 20)), now, preview])).rows.length;
+       returning c.reservation_id`, [work.reservation_id, work.head_sha, JSON.stringify(kept.slice(0, 20)), now, preview])).rows.length;
     if (same) await applyEvent(sql, work.reservation_id, problems.length ? 'checks_failed' : 'checks_passed', null, now);
   });
 }
