@@ -159,3 +159,6 @@ vite.config.ts.timestamp-*
 # Written by Next.js
 next-env.d.ts
 *.tsbuildinfo
+
+# Written by Netlify
+.netlify

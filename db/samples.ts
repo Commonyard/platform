@@ -7,30 +7,18 @@ type Sample = { slug: string; name: string; purpose: string; accepted: number; a
 
 const projects: Sample[] = [
   {
-    slug: 'un-seul-bouton', name: 'Un seul bouton', accepted: 9, active: 2,
-    purpose: "Un clavier pour les personnes paralysées qui ne peuvent appuyer que sur un bouton.",
-    tasks: [
-      ['Afficher les groupes de lettres', "Afficher six groupes de lettres, assez grands pour être lus de loin."],
-      ['Faire défiler les groupes', "Mettre chaque groupe en surbrillance l'un après l'autre, toutes les deux secondes."],
-      ['Choisir un groupe en appuyant', "Quand la personne appuie, garder le groupe en surbrillance et passer à ses lettres."],
-      ['Écrire la lettre choisie', "Ajouter la lettre à la fin de la phrase, puis revenir aux groupes."],
-      ['Effacer la dernière lettre', "Ajouter une case qui efface la dernière lettre écrite."],
-      ['Ajouter les espaces', "Ajouter une case qui termine le mot."],
-      ['Régler la vitesse', "Permettre de choisir une vitesse de défilement entre une et cinq secondes."],
-      ['Se souvenir des réglages', "Garder la vitesse choisie quand on rouvre le clavier."],
-      ['Garder des phrases habituelles', "Permettre d'enregistrer des phrases comme « J'ai soif » et de les retrouver en un appui."],
-      ['Lire la phrase à voix haute', "Ajouter une case qui lit la phrase avec la voix de l'ordinateur."],
-      ['Proposer la fin des mots', "Proposer trois mots possibles après deux lettres écrites."],
-      ['Choisir la voix', "Permettre de choisir parmi les voix installées sur l'ordinateur.\n\nLa personne doit pouvoir écouter un exemple avant de choisir."],
-      ['Couper la lecture', "Arrêter la lecture à voix haute en appuyant une fois."],
-      ['Marcher sans internet', "Le clavier doit continuer à marcher quand la connexion est coupée."],
-      ['Prévenir quelqu\'un', "Ajouter une case qui joue un son fort pour appeler une personne dans la pièce."],
-      ['Augmenter le contraste', "Ajouter un affichage noir et jaune pour les personnes qui voient mal."],
-    ],
+    slug: 'paris-en-3d', name: 'Paris en 3D', accepted: 9, active: 2,
+    purpose: "Une maquette de Paris à visiter dans son navigateur. Chacun construit une rue.",
+    tasks: ([
+      "Rue de Rivoli", "Rue Mouffetard", "Rue des Abbesses", "Place des Vosges", "Rue Montorgueil", "Rue Cler", "Rue de Lappe",
+      "Rue Daguerre", "Quai de Valmy", "Rue Oberkampf", "Rue des Martyrs", "Rue de Belleville", "Rue Crémieux", "Rue Lepic",
+      "Rue de la Roquette", "Boulevard Saint-Michel",
+    ].map((street) => [street,
+      `Construire « ${street} » en 3D : les immeubles, les trottoirs et les arbres.\n\nLa forme et la hauteur des immeubles sont déjà dans le dossier « donnees ». Il faut leur ajouter des fenêtres, des portes et des toits.\n\nOn doit pouvoir s'y promener sans traverser les murs.`]) as [string, string][]),
   },
   {
     slug: 'courrier-clair', name: 'Courrier clair', accepted: 4, active: 1,
-    purpose: "Tu prends en photo une lettre de l'administration, et il t'explique ce qu'elle veut dire.",
+    purpose: "Tu prends en photo une lettre compliquée, et le logiciel t'explique ce qu'elle veut dire.",
     tasks: [
       ['Choisir une photo', "Permettre de choisir une photo ou d'en prendre une avec le téléphone."],
       ['Redresser la photo', "Remettre droite une lettre photographiée de travers."],
@@ -45,16 +33,16 @@ const projects: Sample[] = [
     ],
   },
   {
-    slug: 'table-sonore', name: 'Table sonore', accepted: 2, active: 1,
-    purpose: "Un jeu de société où tout est aussi annoncé à voix haute, pour jouer avec une personne aveugle.",
+    slug: 'planning-des-benevoles', name: 'Planning des bénévoles', accepted: 2, active: 1,
+    purpose: "Pour les associations : voir qui vient, quel jour et à quelle heure.",
     tasks: [
-      ['Dessiner le plateau', "Afficher un plateau rond de douze cases."],
-      ['Lancer le dé', "Tirer un nombre de un à six et l'annoncer à voix haute."],
-      ['Donner un son à chaque case', "Chaque case doit se reconnaître à son bruit."],
-      ['Annoncer le tour de chacun', "Dire le nom de la personne qui doit jouer."],
-      ['Répéter la dernière annonce', "Ajouter une touche qui répète ce qui vient d'être dit."],
-      ['Décrire toute la partie', "Dire où se trouve chaque joueur quand on le demande."],
-      ['Jouer au clavier seul', "Toute la partie doit pouvoir se jouer sans souris."],
+      ['Afficher la semaine', "Afficher les sept jours de la semaine, avec le nom des personnes présentes."],
+      ['Ajouter une personne', "Permettre d'ajouter un bénévole avec son prénom et son téléphone."],
+      ['Dire quand on est là', "Chaque bénévole choisit les jours et les heures où il peut venir."],
+      ['Prévenir quand il manque du monde', "Afficher en rouge les moments où il y a moins de deux personnes."],
+      ['Se faire remplacer', "Un bénévole qui ne peut plus venir peut demander à un autre de prendre sa place."],
+      ['Imprimer le planning', "Préparer une page à imprimer et à accrocher au mur."],
+      ['Marcher sur téléphone', "Le planning doit être facile à lire sur un petit écran."],
     ],
   },
 ];
@@ -76,7 +64,7 @@ export async function addSamples(db: Database, now = new Date()): Promise<void> 
     }
     let turn = 0;
     for (const [index, project] of projects.entries()) {
-      const image = ['clavier', 'courrier', 'table'][index]!;
+      const image = ['paris', 'courrier', 'planning'][index]!;
       const cover = await readFile(`${process.cwd()}/db/samples/${image}.webp`);
       const projectId = (await sql.query<{ id: number }>(
         `insert into projects (slug, name, purpose, repo_id, setup_step, state, cover)

@@ -41,6 +41,13 @@ export function Dots({ progress: { total, accepted, active }, className = '' }: 
   );
 }
 
+/** What the three colours of the dots mean. */
+export const Legend = () => (
+  <ul className="legend small soft">
+    <li><i className="done" />{t.home.legend.done}</li><li><i className="active" />{t.home.legend.active}</li><li><i />{t.home.legend.free}</li>
+  </ul>
+);
+
 export function Bar({ progress: { accepted, total } }: { progress: Progress }) {
   return (
     <>
